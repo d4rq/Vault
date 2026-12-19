@@ -1,0 +1,14 @@
+services:
+  vault:
+    build: .
+    ports:
+      - "127.0.0.1:8080:8080"
+    environment:
+      Vault__BootstrapFile: /tmp/vault-bootstrap
+    volumes:
+      - data:/data
+    tmpfs:
+      - /tmp:mode=1777
+
+volumes:
+  data:

@@ -1,0 +1,4913 @@
+{
+  "openapi": "3.1.1",
+  "info": {
+    "title": "Vault API",
+    "version": "1.0.0",
+    "description": "Single-node Vault API. Clients must use exact signed 64-bit integers for versions and audit cursors (maximum 9223372036854775807). KV data is a JSON object; use a lossless parser and serializer for its numbers and for metadata.version. See the backend README for retries and operations whose outcomes are unknown."
+  },
+  "servers": [
+    {
+      "url": "/"
+    }
+  ],
+  "paths": {
+    "/v1/sys/bootstrap-admin": {
+      "post": {
+        "tags": [
+          "Access"
+        ],
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PostUserResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "$ref": "#/components/responses/InvalidAdminBootstrap"
+          },
+          "409": {
+            "$ref": "#/components/responses/AdministratorExists"
+          },
+          "500": {
+            "$ref": "#/components/responses/AuditUnavailableOrInternalError"
+          },
+          "503": {
+            "$ref": "#/components/responses/Sealed"
+          }
+        },
+        "operationId": "bootstrapAdministrator",
+        "security": [
+          {
+            "adminBootstrapToken": []
+          }
+        ]
+      }
+    },
+    "/v1/sys/users": {
+      "get": {
+        "tags": [
+          "Access"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetAccessListResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/InvalidBearer"
+          },
+          "403": {
+            "$ref": "#/components/responses/AdministratorRequired"
+          },
+          "500": {
+            "$ref": "#/components/responses/AuditUnavailableOrInternalError"
+          },
+          "503": {
+            "$ref": "#/components/responses/Sealed"
+          }
+        },
+        "operationId": "listUsers",
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/v1/sys/capabilities": {
+      "get": {
+        "tags": [
+          "Access"
+        ],
+        "description": "Return only the caller's permissions. Does not disclose roles, policies or other subjects.",
+        "parameters": [
+          {
+            "name": "path",
+            "in": "query",
+            "description": "Canonical secret path including its mount",
+            "schema": {
+              "type": "string",
+              "maxLength": 512
+            }
+          },
+          {
+            "name": "directory",
+            "in": "query",
+            "description": "Check whether at least one descendant can be created",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetCapabilitiesResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/InvalidRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/InvalidBearer"
+          },
+          "500": {
+            "$ref": "#/components/responses/AuditUnavailableOrInternalError"
+          },
+          "503": {
+            "$ref": "#/components/responses/Sealed"
+          }
+        },
+        "operationId": "getCapabilities",
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/v1/sys/users/{name}": {
+      "get": {
+        "tags": [
+          "Access"
+        ],
+        "parameters": [
+          {
+            "name": "name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
+              "maxLength": 64
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetUserResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/InvalidRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/InvalidBearer"
+          },
+          "403": {
+            "$ref": "#/components/responses/AdministratorRequired"
+          },
+          "404": {
+            "$ref": "#/components/responses/ResourceNotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/AuditUnavailableOrInternalError"
+          },
+          "503": {
+            "$ref": "#/components/responses/Sealed"
+          }
+        },
+        "operationId": "getUser",
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "Access"
+        ],
+        "parameters": [
+          {
+            "name": "name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
+              "maxLength": 64
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PostUserResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/InvalidRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/InvalidBearer"
+          },
+          "403": {
+            "$ref": "#/components/responses/AdministratorRequired"
+          },
+          "409": {
+            "$ref": "#/components/responses/SubjectExists"
+          },
+          "500": {
+            "$ref": "#/components/responses/AuditUnavailableOrInternalError"
+          },
+          "503": {
+            "$ref": "#/components/responses/Sealed"
+          }
+        },
+        "operationId": "createUser",
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      },
+      "patch": {
+        "tags": [
+          "Access"
+        ],
+        "parameters": [
+          {
+            "name": "name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
+              "maxLength": 64
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchUserRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "$ref": "#/components/responses/InvalidRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/InvalidBearer"
+          },
+          "403": {
+            "$ref": "#/components/responses/AdministratorRequired"
+          },
+          "404": {
+            "$ref": "#/components/responses/ResourceNotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/ProtectedAdministrator"
+          },
+          "413": {
+            "$ref": "#/components/responses/RequestTooLarge"
+          },
+          "415": {
+            "$ref": "#/components/responses/UnsupportedMediaType"
+          },
+          "500": {
+            "$ref": "#/components/responses/AuditUnavailableOrInternalError"
+          },
+          "503": {
+            "$ref": "#/components/responses/Sealed"
+          }
+        },
+        "operationId": "updateUser",
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      },
+      "delete": {
+        "tags": [
+          "Access"
+        ],
+        "parameters": [
+          {
+            "name": "name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
+              "maxLength": 64
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "$ref": "#/components/responses/InvalidRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/InvalidBearer"
+          },
+          "403": {
+            "$ref": "#/components/responses/AdministratorRequired"
+          },
+          "404": {
+            "$ref": "#/components/responses/ResourceNotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/ProtectedAdministrator"
+          },
+          "500": {
+            "$ref": "#/components/responses/AuditUnavailableOrInternalError"
+          },
+          "503": {
+            "$ref": "#/components/responses/Sealed"
+          }
+        },
+        "operationId": "deleteUser",
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/v1/sys/users/{name}/token/rotate": {
+      "post": {
+        "tags": [
+          "Access"
+        ],
+        "parameters": [
+          {
+            "name": "name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
+              "maxLength": 64
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PostRotateUserTokenResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/InvalidRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/InvalidBearer"
+          },
+          "403": {
+            "$ref": "#/components/responses/AdministratorRequired"
+          },
+          "404": {
+            "$ref": "#/components/responses/ResourceNotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/AuditUnavailableOrInternalError"
+          },
+          "503": {
+            "$ref": "#/components/responses/Sealed"
+          }
+        },
+        "operationId": "rotateUserToken",
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/v1/sys/users/{name}/token/revoke": {
+      "post": {
+        "tags": [
+          "Access"
+        ],
+        "parameters": [
+          {
+            "name": "name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
+              "maxLength": 64
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "$ref": "#/components/responses/InvalidRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/InvalidBearer"
+          },
+          "403": {
+            "$ref": "#/components/responses/AdministratorRequired"
+          },
+          "404": {
+            "$ref": "#/components/responses/ResourceNotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/ProtectedAdministrator"
+          },
+          "500": {
+            "$ref": "#/components/responses/AuditUnavailableOrInternalError"
+          },
+          "503": {
+            "$ref": "#/components/responses/Sealed"
+          }
+        },
+        "operationId": "revokeUserToken",
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/v1/sys/roles": {
+      "get": {
+        "tags": [
+          "Access"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetAccessListResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/InvalidBearer"
+          },
+          "403": {
+            "$ref": "#/components/responses/AdministratorRequired"
+          },
+          "500": {
+            "$ref": "#/components/responses/AuditUnavailableOrInternalError"
+          },
+          "503": {
+            "$ref": "#/components/responses/Sealed"
+          }
+        },
+        "operationId": "listRoles",
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/v1/sys/roles/{role}": {
+      "get": {
+        "tags": [
+          "Access"
+        ],
+        "parameters": [
+          {
+            "name": "role",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
+              "maxLength": 64
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetRoleResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/InvalidRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/InvalidBearer"
+          },
+          "403": {
+            "$ref": "#/components/responses/AdministratorRequired"
+          },
+          "404": {
+            "$ref": "#/components/responses/ResourceNotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/AuditUnavailableOrInternalError"
+          },
+          "503": {
+            "$ref": "#/components/responses/Sealed"
+          }
+        },
+        "operationId": "getRole",
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "Access"
+        ],
+        "parameters": [
+          {
+            "name": "role",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
+              "maxLength": 64
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Created"
+          },
+          "400": {
+            "$ref": "#/components/responses/InvalidRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/InvalidBearer"
+          },
+          "403": {
+            "$ref": "#/components/responses/AdministratorRequired"
+          },
+          "409": {
+            "$ref": "#/components/responses/RoleExists"
+          },
+          "500": {
+            "$ref": "#/components/responses/AuditUnavailableOrInternalError"
+          },
+          "503": {
+            "$ref": "#/components/responses/Sealed"
+          }
+        },
+        "operationId": "createRole",
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      },
+      "patch": {
+        "tags": [
+          "Access"
+        ],
+        "parameters": [
+          {
+            "name": "role",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
+              "maxLength": 64
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchRoleRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "$ref": "#/components/responses/InvalidRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/InvalidBearer"
+          },
+          "403": {
+            "$ref": "#/components/responses/AdministratorRequired"
+          },
+          "404": {
+            "$ref": "#/components/responses/ResourceNotFound"
+          },
+          "413": {
+            "$ref": "#/components/responses/RequestTooLarge"
+          },
+          "415": {
+            "$ref": "#/components/responses/UnsupportedMediaType"
+          },
+          "500": {
+            "$ref": "#/components/responses/AuditUnavailableOrInternalError"
+          },
+          "503": {
+            "$ref": "#/components/responses/Sealed"
+          }
+        },
+        "operationId": "updateRole",
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      },
+      "delete": {
+        "tags": [
+          "Access"
+        ],
+        "parameters": [
+          {
+            "name": "role",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
+              "maxLength": 64
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "$ref": "#/components/responses/InvalidRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/InvalidBearer"
+          },
+          "403": {
+            "$ref": "#/components/responses/AdministratorRequired"
+          },
+          "404": {
+            "$ref": "#/components/responses/ResourceNotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/AuditUnavailableOrInternalError"
+          },
+          "503": {
+            "$ref": "#/components/responses/Sealed"
+          }
+        },
+        "operationId": "deleteRole",
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/v1/sys/policies": {
+      "get": {
+        "tags": [
+          "Access"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetAccessListResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/InvalidBearer"
+          },
+          "403": {
+            "$ref": "#/components/responses/AdministratorRequired"
+          },
+          "500": {
+            "$ref": "#/components/responses/AuditUnavailableOrInternalError"
+          },
+          "503": {
+            "$ref": "#/components/responses/Sealed"
+          }
+        },
+        "operationId": "listPolicies",
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/v1/sys/policies/{name}": {
+      "get": {
+        "tags": [
+          "Access"
+        ],
+        "parameters": [
+          {
+            "name": "name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
+              "maxLength": 64
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetPolicyResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/InvalidRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/InvalidBearer"
+          },
+          "403": {
+            "$ref": "#/components/responses/AdministratorRequired"
+          },
+          "404": {
+            "$ref": "#/components/responses/ResourceNotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/AuditUnavailableOrInternalError"
+          },
+          "503": {
+            "$ref": "#/components/responses/Sealed"
+          }
+        },
+        "operationId": "getPolicy",
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      },
+      "delete": {
+        "tags": [
+          "Access"
+        ],
+        "parameters": [
+          {
+            "name": "name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
+              "maxLength": 64
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "$ref": "#/components/responses/InvalidRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/InvalidBearer"
+          },
+          "403": {
+            "$ref": "#/components/responses/AdministratorRequired"
+          },
+          "404": {
+            "$ref": "#/components/responses/ResourceNotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/AuditUnavailableOrInternalError"
+          },
+          "503": {
+            "$ref": "#/components/responses/Sealed"
+          }
+        },
+        "operationId": "deletePolicy",
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      },
+      "put": {
+        "tags": [
+          "Access"
+        ],
+        "parameters": [
+          {
+            "name": "name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
+              "maxLength": 64
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PutPolicyRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "$ref": "#/components/responses/InvalidRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/InvalidBearer"
+          },
+          "403": {
+            "$ref": "#/components/responses/AdministratorRequired"
+          },
+          "413": {
+            "$ref": "#/components/responses/RequestTooLarge"
+          },
+          "415": {
+            "$ref": "#/components/responses/UnsupportedMediaType"
+          },
+          "500": {
+            "$ref": "#/components/responses/AuditUnavailableOrInternalError"
+          },
+          "503": {
+            "$ref": "#/components/responses/Sealed"
+          }
+        },
+        "operationId": "writePolicy",
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/v1/sys/roles/{role}/policies/{policy}": {
+      "put": {
+        "tags": [
+          "Access"
+        ],
+        "parameters": [
+          {
+            "name": "role",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
+              "maxLength": 64
+            }
+          },
+          {
+            "name": "policy",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
+              "maxLength": 64
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "$ref": "#/components/responses/InvalidRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/InvalidBearer"
+          },
+          "403": {
+            "$ref": "#/components/responses/AdministratorRequired"
+          },
+          "404": {
+            "$ref": "#/components/responses/ResourceNotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/AuditUnavailableOrInternalError"
+          },
+          "503": {
+            "$ref": "#/components/responses/Sealed"
+          }
+        },
+        "operationId": "bindRolePolicy",
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      },
+      "delete": {
+        "tags": [
+          "Access"
+        ],
+        "parameters": [
+          {
+            "name": "role",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
+              "maxLength": 64
+            }
+          },
+          {
+            "name": "policy",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
+              "maxLength": 64
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "$ref": "#/components/responses/InvalidRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/InvalidBearer"
+          },
+          "403": {
+            "$ref": "#/components/responses/AdministratorRequired"
+          },
+          "404": {
+            "$ref": "#/components/responses/ResourceNotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/AuditUnavailableOrInternalError"
+          },
+          "503": {
+            "$ref": "#/components/responses/Sealed"
+          }
+        },
+        "operationId": "unbindRolePolicy",
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/v1/sys/subjects/{type}/{name}/roles/{role}": {
+      "put": {
+        "tags": [
+          "Access"
+        ],
+        "parameters": [
+          {
+            "name": "type",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
+              "maxLength": 64
+            }
+          },
+          {
+            "name": "name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
+              "maxLength": 64
+            }
+          },
+          {
+            "name": "role",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
+              "maxLength": 64
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "$ref": "#/components/responses/InvalidRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/InvalidBearer"
+          },
+          "403": {
+            "$ref": "#/components/responses/AdministratorRequired"
+          },
+          "404": {
+            "$ref": "#/components/responses/ResourceNotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/AuditUnavailableOrInternalError"
+          },
+          "503": {
+            "$ref": "#/components/responses/Sealed"
+          }
+        },
+        "operationId": "bindSubjectRole",
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      },
+      "delete": {
+        "tags": [
+          "Access"
+        ],
+        "parameters": [
+          {
+            "name": "type",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
+              "maxLength": 64
+            }
+          },
+          {
+            "name": "name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
+              "maxLength": 64
+            }
+          },
+          {
+            "name": "role",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
+              "maxLength": 64
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "$ref": "#/components/responses/InvalidRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/InvalidBearer"
+          },
+          "403": {
+            "$ref": "#/components/responses/AdministratorRequired"
+          },
+          "404": {
+            "$ref": "#/components/responses/ResourceNotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/AuditUnavailableOrInternalError"
+          },
+          "503": {
+            "$ref": "#/components/responses/Sealed"
+          }
+        },
+        "operationId": "unbindSubjectRole",
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/v1/sys/audit": {
+      "get": {
+        "tags": [
+          "Access"
+        ],
+        "description": "List audit events newest first. Combine filters with AND; reuse the same filters and through cursor when paging, and pass nextBefore as before for the next page.",
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 500,
+              "default": 100
+            }
+          },
+          {
+            "name": "before",
+            "in": "query",
+            "description": "Exclusive cursor from nextBefore",
+            "schema": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]*$"
+            }
+          },
+          {
+            "name": "through",
+            "in": "query",
+            "description": "Inclusive upper bound from the first page; omit to start a fresh search",
+            "schema": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]*$"
+            }
+          },
+          {
+            "name": "subject",
+            "in": "query",
+            "description": "Exact name or type/name",
+            "schema": {
+              "type": "string",
+              "maxLength": 129
+            }
+          },
+          {
+            "name": "method",
+            "in": "query",
+            "description": "Exact HTTP method, case-insensitive",
+            "schema": {
+              "type": "string",
+              "maxLength": 32
+            }
+          },
+          {
+            "name": "path",
+            "in": "query",
+            "description": "Literal case-sensitive substring of the logged path",
+            "schema": {
+              "type": "string",
+              "maxLength": 601
+            }
+          },
+          {
+            "name": "statusCode",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 100,
+              "maximum": 599
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "description": "Inclusive timestamp with timezone",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "description": "Exclusive timestamp with timezone",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetAuditResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/InvalidRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/InvalidBearer"
+          },
+          "403": {
+            "$ref": "#/components/responses/CapabilityDenied"
+          },
+          "500": {
+            "$ref": "#/components/responses/AuditUnavailableOrInternalError"
+          },
+          "503": {
+            "$ref": "#/components/responses/Sealed"
+          }
+        },
+        "operationId": "getAudit",
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/v1/secrets/{mount}": {
+      "get": {
+        "tags": [
+          "Secrets"
+        ],
+        "summary": "List or browse keys in the engine root",
+        "description": "Set list=true or browse=true for the mount root. Without either flag, the empty secret path returns 400. list=true requires list on the requested directory and returns immediate keys or directory names ending in /; only paths with an available latest version contribute. browse=true takes precedence over list and returns filtered immediate children, including ancestors of paths granted by read or list. A key whose latest version is unavailable requires read to appear. Both modes return keys without values and ignore a syntactically valid version query.",
+        "parameters": [
+          {
+            "name": "mount",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
+              "maxLength": 64
+            }
+          },
+          {
+            "name": "list",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
+          },
+          {
+            "name": "browse",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
+          },
+          {
+            "name": "version",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int64",
+              "minimum": 1,
+              "maximum": 9223372036854775807
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListSecretsResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/InvalidRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/InvalidBearer"
+          },
+          "403": {
+            "$ref": "#/components/responses/CapabilityDenied"
+          },
+          "404": {
+            "$ref": "#/components/responses/MountNotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/AuditUnavailableOrInternalError"
+          },
+          "503": {
+            "$ref": "#/components/responses/Sealed"
+          }
+        },
+        "operationId": "listOrBrowseSecretMount",
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      },
+      "x-vault-list": {
+        "tags": [
+          "Secrets"
+        ],
+        "operationId": "listSecretMount",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "description": "Compatibility HTTP LIST method. GET with list=true has the same behavior.",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListSecretsResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/InvalidRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/InvalidBearer"
+          },
+          "403": {
+            "$ref": "#/components/responses/CapabilityDenied"
+          },
+          "404": {
+            "$ref": "#/components/responses/MountNotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/AuditUnavailableOrInternalError"
+          },
+          "503": {
+            "$ref": "#/components/responses/Sealed"
+          }
+        },
+        "parameters": [
+          {
+            "name": "mount",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
+              "maxLength": 64
+            }
+          }
+        ]
+      }
+    },
+    "/v1/secrets/{mount}/{path}": {
+      "get": {
+        "description": "With both flags false, requires read and returns data. Versioned engines such as kv also return metadata. Unsupported version, CAS, history or browse operations return 400. For versioned engines: A missing version query selects the latest written version. If that version is deleted or destroyed the API returns 404. Pass a positive version to read an older available version. list=true requires list on the requested directory and returns immediate keys or directory names ending in /; only paths with an available latest version contribute. browse=true takes precedence over list and returns filtered immediate children, including ancestors of paths granted by read or list. A key whose latest version is unavailable requires read to appear. Both modes return keys without values and ignore a syntactically valid version query.",
+        "tags": [
+          "Secrets"
+        ],
+        "parameters": [
+          {
+            "name": "mount",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
+              "maxLength": 64
+            }
+          },
+          {
+            "name": "path",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9._-]{0,63}(?:/[a-z0-9][a-z0-9._-]{0,63})*$",
+              "maxLength": 510
+            },
+            "description": "At most 512 characters including mount and separator (509 for the key in kv). Percent-encode each segment separately and join segments with literal /; OpenAPI path serializers may need an override.",
+            "x-vault-path-segments": true
+          },
+          {
+            "name": "version",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int64",
+              "minimum": 1,
+              "maximum": 9223372036854775807
+            }
+          },
+          {
+            "name": "list",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
+          },
+          {
+            "name": "browse",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/GetSecretResponse"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ListSecretsResponse"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/InvalidRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/InvalidBearer"
+          },
+          "403": {
+            "$ref": "#/components/responses/CapabilityDenied"
+          },
+          "404": {
+            "$ref": "#/components/responses/MountNotFoundOrVersionUnavailable"
+          },
+          "500": {
+            "$ref": "#/components/responses/AuditUnavailableOrInternalError"
+          },
+          "503": {
+            "$ref": "#/components/responses/Sealed"
+          }
+        },
+        "operationId": "readListOrBrowseSecrets",
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "Secrets"
+        ],
+        "parameters": [
+          {
+            "name": "mount",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
+              "maxLength": 64
+            }
+          },
+          {
+            "name": "path",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9._-]{0,63}(?:/[a-z0-9][a-z0-9._-]{0,63})*$",
+              "maxLength": 510
+            },
+            "description": "At most 512 characters including mount and separator (509 for the key in kv). Percent-encode each segment separately and join segments with literal /; OpenAPI path serializers may need an override.",
+            "x-vault-path-segments": true
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WriteSecretRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "headers": {
+              "X-Vault-Secret-Version": {
+                "required": false,
+                "description": "Always present for versioned engines including kv, omitted otherwise. Positive base-10 int64 text.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]{0,18}$"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/InvalidRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/InvalidBearer"
+          },
+          "403": {
+            "$ref": "#/components/responses/CapabilityDenied"
+          },
+          "404": {
+            "$ref": "#/components/responses/MountNotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/CasMismatchOrVersionExhaustedOrSecretExists"
+          },
+          "413": {
+            "$ref": "#/components/responses/RequestTooLarge"
+          },
+          "415": {
+            "$ref": "#/components/responses/UnsupportedMediaType"
+          },
+          "500": {
+            "$ref": "#/components/responses/AuditUnavailableOrInternalError"
+          },
+          "503": {
+            "$ref": "#/components/responses/Sealed"
+          }
+        },
+        "operationId": "createSecret",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "description": "Requires create. The latest version must be absent, deleted or destroyed. A successful write appends a version and returns its number in the response header."
+      },
+      "put": {
+        "tags": [
+          "Secrets"
+        ],
+        "parameters": [
+          {
+            "name": "mount",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
+              "maxLength": 64
+            }
+          },
+          {
+            "name": "path",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9._-]{0,63}(?:/[a-z0-9][a-z0-9._-]{0,63})*$",
+              "maxLength": 510
+            },
+            "description": "At most 512 characters including mount and separator (509 for the key in kv). Percent-encode each segment separately and join segments with literal /; OpenAPI path serializers may need an override.",
+            "x-vault-path-segments": true
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WriteSecretRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "No Content",
+            "headers": {
+              "X-Vault-Secret-Version": {
+                "required": false,
+                "description": "Always present for versioned engines including kv, omitted otherwise. Positive base-10 int64 text.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]{0,18}$"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/InvalidRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/InvalidBearer"
+          },
+          "403": {
+            "$ref": "#/components/responses/CapabilityDenied"
+          },
+          "404": {
+            "$ref": "#/components/responses/MountNotFoundOrVersionUnavailable"
+          },
+          "409": {
+            "$ref": "#/components/responses/CasMismatchOrVersionExhausted"
+          },
+          "413": {
+            "$ref": "#/components/responses/RequestTooLarge"
+          },
+          "415": {
+            "$ref": "#/components/responses/UnsupportedMediaType"
+          },
+          "500": {
+            "$ref": "#/components/responses/AuditUnavailableOrInternalError"
+          },
+          "503": {
+            "$ref": "#/components/responses/Sealed"
+          }
+        },
+        "operationId": "updateSecret",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "description": "Requires update. The latest version must be available. A successful write appends a version and returns its number in the response header."
+      },
+      "delete": {
+        "tags": [
+          "Secrets"
+        ],
+        "parameters": [
+          {
+            "name": "mount",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
+              "maxLength": 64
+            }
+          },
+          {
+            "name": "path",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9._-]{0,63}(?:/[a-z0-9][a-z0-9._-]{0,63})*$",
+              "maxLength": 510
+            },
+            "description": "At most 512 characters including mount and separator (509 for the key in kv). Percent-encode each segment separately and join segments with literal /; OpenAPI path serializers may need an override.",
+            "x-vault-path-segments": true
+          },
+          {
+            "name": "version",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int64",
+              "minimum": 1,
+              "maximum": 9223372036854775807
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "$ref": "#/components/responses/InvalidRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/InvalidBearer"
+          },
+          "403": {
+            "$ref": "#/components/responses/CapabilityDenied"
+          },
+          "404": {
+            "$ref": "#/components/responses/MountNotFoundOrVersionUnavailable"
+          },
+          "500": {
+            "$ref": "#/components/responses/AuditUnavailableOrInternalError"
+          },
+          "503": {
+            "$ref": "#/components/responses/Sealed"
+          }
+        },
+        "operationId": "softDeleteSecretVersion",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "description": "Requires delete. Soft deletes the selected version or the latest written version when version is omitted."
+      },
+      "x-vault-list": {
+        "tags": [
+          "Secrets"
+        ],
+        "operationId": "listSecrets",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "description": "Compatibility HTTP LIST method. GET with list=true has the same behavior.",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListSecretsResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/InvalidRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/InvalidBearer"
+          },
+          "403": {
+            "$ref": "#/components/responses/CapabilityDenied"
+          },
+          "404": {
+            "$ref": "#/components/responses/MountNotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/AuditUnavailableOrInternalError"
+          },
+          "503": {
+            "$ref": "#/components/responses/Sealed"
+          }
+        },
+        "parameters": [
+          {
+            "name": "mount",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
+              "maxLength": 64
+            }
+          },
+          {
+            "name": "path",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9._-]{0,63}(?:/[a-z0-9][a-z0-9._-]{0,63})*$",
+              "maxLength": 510
+            },
+            "description": "At most 512 characters including mount and separator (509 for the key in kv). Percent-encode each segment separately and join segments with literal /; OpenAPI path serializers may need an override.",
+            "x-vault-path-segments": true
+          }
+        ]
+      }
+    },
+    "/v1/secret-versions/{mount}/{path}": {
+      "get": {
+        "tags": [
+          "Secrets"
+        ],
+        "parameters": [
+          {
+            "name": "mount",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
+              "maxLength": 64
+            }
+          },
+          {
+            "name": "path",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9._-]{0,63}(?:/[a-z0-9][a-z0-9._-]{0,63})*$",
+              "maxLength": 510
+            },
+            "description": "At most 512 characters including mount and separator (509 for the key in kv). Percent-encode each segment separately and join segments with literal /; OpenAPI path serializers may need an override.",
+            "x-vault-path-segments": true
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 500
+            },
+            "description": "Page size. Defaults to 100 if before is supplied."
+          },
+          {
+            "name": "before",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,18}$"
+            },
+            "description": "Exclusive version cursor. Preserve the decimal value exactly."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetSecretHistoryResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/InvalidRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/InvalidBearer"
+          },
+          "403": {
+            "$ref": "#/components/responses/CapabilityDenied"
+          },
+          "404": {
+            "$ref": "#/components/responses/MountNotFoundOrVersionUnavailable"
+          },
+          "500": {
+            "$ref": "#/components/responses/AuditUnavailableOrInternalError"
+          },
+          "503": {
+            "$ref": "#/components/responses/Sealed"
+          }
+        },
+        "operationId": "getSecretHistory",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "description": "Requires read. Returns metadata from newest to oldest, including deleted and destroyed versions. With no cursor or limit, returns the full history for compatibility. A page is limited to 1–500 versions. Pass nextBefore as before for older versions."
+      }
+    },
+    "/v1/secret-versions/{mount}/{version}/{path}": {
+      "post": {
+        "tags": [
+          "Secrets"
+        ],
+        "parameters": [
+          {
+            "name": "mount",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
+              "maxLength": 64
+            }
+          },
+          {
+            "name": "version",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64",
+              "minimum": 1,
+              "maximum": 9223372036854775807
+            },
+            "description": "Positive int64. A value outside int64 does not match the route."
+          },
+          {
+            "name": "path",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9._-]{0,63}(?:/[a-z0-9][a-z0-9._-]{0,63})*$",
+              "maxLength": 510
+            },
+            "description": "At most 512 characters including mount and separator (509 for the key in kv). Percent-encode each segment separately and join segments with literal /; OpenAPI path serializers may need an override.",
+            "x-vault-path-segments": true
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "$ref": "#/components/responses/InvalidRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/InvalidBearer"
+          },
+          "403": {
+            "$ref": "#/components/responses/CapabilityDenied"
+          },
+          "404": {
+            "$ref": "#/components/responses/MountNotFoundOrVersionUnavailableOrRouteNotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/VersionDestroyed"
+          },
+          "500": {
+            "$ref": "#/components/responses/AuditUnavailableOrInternalError"
+          },
+          "503": {
+            "$ref": "#/components/responses/Sealed"
+          }
+        },
+        "operationId": "undeleteSecretVersion",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "description": "Requires update. Restores access to a soft-deleted version."
+      },
+      "delete": {
+        "tags": [
+          "Secrets"
+        ],
+        "parameters": [
+          {
+            "name": "mount",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
+              "maxLength": 64
+            }
+          },
+          {
+            "name": "version",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64",
+              "minimum": 1,
+              "maximum": 9223372036854775807
+            },
+            "description": "Positive int64. A value outside int64 does not match the route."
+          },
+          {
+            "name": "path",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9._-]{0,63}(?:/[a-z0-9][a-z0-9._-]{0,63})*$",
+              "maxLength": 510
+            },
+            "description": "At most 512 characters including mount and separator (509 for the key in kv). Percent-encode each segment separately and join segments with literal /; OpenAPI path serializers may need an override.",
+            "x-vault-path-segments": true
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "$ref": "#/components/responses/InvalidRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/InvalidBearer"
+          },
+          "403": {
+            "$ref": "#/components/responses/AdministratorRequired"
+          },
+          "404": {
+            "$ref": "#/components/responses/MountNotFoundOrVersionUnavailableOrRouteNotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/AuditUnavailableOrInternalError"
+          },
+          "503": {
+            "$ref": "#/components/responses/Sealed"
+          }
+        },
+        "operationId": "destroySecretVersion",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "description": "Requires administrator. Removes ciphertext for the selected version."
+      }
+    },
+    "/v1/sys/seal-status": {
+      "get": {
+        "tags": [
+          "System"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetSealStatusResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          }
+        },
+        "operationId": "getSealStatus",
+        "security": []
+      }
+    },
+    "/v1/sys/init": {
+      "post": {
+        "tags": [
+          "System"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PostInitRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PostInitResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/InvalidRequestOrInvalidSealParameters"
+          },
+          "403": {
+            "$ref": "#/components/responses/InvalidBootstrap"
+          },
+          "409": {
+            "$ref": "#/components/responses/AlreadyInitialized"
+          },
+          "413": {
+            "$ref": "#/components/responses/RequestTooLarge"
+          },
+          "415": {
+            "$ref": "#/components/responses/UnsupportedMediaType"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          }
+        },
+        "operationId": "initialize",
+        "security": [
+          {
+            "bootstrapToken": []
+          }
+        ]
+      }
+    },
+    "/v1/sys/unseal": {
+      "post": {
+        "tags": [
+          "System"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PostUnsealRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PostUnsealResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/InvalidRequestOrInvalidShareOrInvalidShareSet"
+          },
+          "409": {
+            "$ref": "#/components/responses/NotInitialized"
+          },
+          "413": {
+            "$ref": "#/components/responses/RequestTooLarge"
+          },
+          "415": {
+            "$ref": "#/components/responses/UnsupportedMediaType"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          }
+        },
+        "operationId": "unseal",
+        "security": []
+      }
+    },
+    "/v1/sys/seal": {
+      "post": {
+        "tags": [
+          "System"
+        ],
+        "description": "Recheck the administrator bearer in a read snapshot after earlier in-process mutations complete, then clear the in-memory data key. Requires database reads. Audit is attempted after sealing and audit failure preserves the 204 response.",
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "401": {
+            "$ref": "#/components/responses/InvalidBearer"
+          },
+          "403": {
+            "$ref": "#/components/responses/AdministratorRequired"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "503": {
+            "$ref": "#/components/responses/Sealed"
+          }
+        },
+        "operationId": "seal",
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/v1/sys/generate-root": {
+      "post": {
+        "tags": [
+          "System"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PostGenerateRootRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PostRotateUserTokenResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/InvalidRequestOrInvalidShareOrInvalidShareSet"
+          },
+          "404": {
+            "$ref": "#/components/responses/ResourceNotFound"
+          },
+          "413": {
+            "$ref": "#/components/responses/RequestTooLarge"
+          },
+          "415": {
+            "$ref": "#/components/responses/UnsupportedMediaType"
+          },
+          "500": {
+            "$ref": "#/components/responses/AuditUnavailableOrInternalError"
+          },
+          "503": {
+            "$ref": "#/components/responses/Sealed"
+          }
+        },
+        "operationId": "recoverAdministrator",
+        "security": []
+      }
+    },
+    "/v1/auth/approle/roles": {
+      "get": {
+        "tags": [
+          "AppRole"
+        ],
+        "operationId": "listAppRoles",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetAccessListResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/InvalidBearer"
+          },
+          "403": {
+            "$ref": "#/components/responses/AdministratorRequired"
+          },
+          "500": {
+            "$ref": "#/components/responses/AuditUnavailableOrInternalError"
+          },
+          "503": {
+            "$ref": "#/components/responses/Sealed"
+          }
+        }
+      }
+    },
+    "/v1/auth/approle/roles/{name}": {
+      "post": {
+        "tags": [
+          "AppRole"
+        ],
+        "operationId": "createAppRole",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "description": "Creates the approle/{name} subject. Grant ACL through the subject role bindings.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PostAppRoleRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AppRoleResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/InvalidRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/InvalidBearer"
+          },
+          "403": {
+            "$ref": "#/components/responses/AdministratorRequired"
+          },
+          "409": {
+            "$ref": "#/components/responses/SubjectExists"
+          },
+          "413": {
+            "$ref": "#/components/responses/RequestTooLarge"
+          },
+          "415": {
+            "$ref": "#/components/responses/UnsupportedMediaType"
+          },
+          "500": {
+            "$ref": "#/components/responses/AuditUnavailableOrInternalError"
+          },
+          "503": {
+            "$ref": "#/components/responses/Sealed"
+          }
+        },
+        "parameters": [
+          {
+            "name": "name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
+              "maxLength": 64
+            }
+          }
+        ]
+      },
+      "get": {
+        "tags": [
+          "AppRole"
+        ],
+        "operationId": "getAppRole",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetAppRoleResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/InvalidRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/InvalidBearer"
+          },
+          "403": {
+            "$ref": "#/components/responses/AdministratorRequired"
+          },
+          "404": {
+            "$ref": "#/components/responses/ApproleNotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/AuditUnavailableOrInternalError"
+          },
+          "503": {
+            "$ref": "#/components/responses/Sealed"
+          }
+        },
+        "parameters": [
+          {
+            "name": "name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
+              "maxLength": 64
+            }
+          }
+        ]
+      },
+      "patch": {
+        "tags": [
+          "AppRole"
+        ],
+        "operationId": "setAppRoleEnabled",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "description": "Disabling blocks login and revokes existing sessions permanently. Enabling permits use of remaining valid SecretIDs.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchAppRoleRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "$ref": "#/components/responses/InvalidRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/InvalidBearer"
+          },
+          "403": {
+            "$ref": "#/components/responses/AdministratorRequired"
+          },
+          "404": {
+            "$ref": "#/components/responses/ApproleNotFound"
+          },
+          "413": {
+            "$ref": "#/components/responses/RequestTooLarge"
+          },
+          "415": {
+            "$ref": "#/components/responses/UnsupportedMediaType"
+          },
+          "500": {
+            "$ref": "#/components/responses/AuditUnavailableOrInternalError"
+          },
+          "503": {
+            "$ref": "#/components/responses/Sealed"
+          }
+        },
+        "parameters": [
+          {
+            "name": "name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
+              "maxLength": 64
+            }
+          }
+        ]
+      }
+    },
+    "/v1/auth/approle/roles/{name}/secret-ids": {
+      "post": {
+        "tags": [
+          "AppRole"
+        ],
+        "operationId": "issueAppRoleSecretId",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "description": "Returns the SecretID once. Store its accessor for revocation.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PostSecretIdRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PostSecretIdResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/InvalidRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/InvalidBearer"
+          },
+          "403": {
+            "$ref": "#/components/responses/AdministratorRequired"
+          },
+          "404": {
+            "$ref": "#/components/responses/ApproleNotFound"
+          },
+          "413": {
+            "$ref": "#/components/responses/RequestTooLarge"
+          },
+          "415": {
+            "$ref": "#/components/responses/UnsupportedMediaType"
+          },
+          "500": {
+            "$ref": "#/components/responses/AuditUnavailableOrInternalError"
+          },
+          "503": {
+            "$ref": "#/components/responses/Sealed"
+          }
+        },
+        "parameters": [
+          {
+            "name": "name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
+              "maxLength": 64
+            }
+          }
+        ]
+      }
+    },
+    "/v1/auth/approle/roles/{name}/secret-ids/{accessor}": {
+      "delete": {
+        "tags": [
+          "AppRole"
+        ],
+        "operationId": "revokeAppRoleSecretId",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "description": "Prevents future login with this SecretID. Previously issued sessions keep their own lifetimes. Once retention cleanup removes an expired or revoked SecretID, the accessor returns 404.",
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "$ref": "#/components/responses/InvalidRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/InvalidBearer"
+          },
+          "403": {
+            "$ref": "#/components/responses/AdministratorRequired"
+          },
+          "404": {
+            "$ref": "#/components/responses/SecretIdNotFoundOrRouteNotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/AuditUnavailableOrInternalError"
+          },
+          "503": {
+            "$ref": "#/components/responses/Sealed"
+          }
+        },
+        "parameters": [
+          {
+            "name": "name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
+              "maxLength": 64
+            }
+          },
+          {
+            "name": "accessor",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ]
+      }
+    },
+    "/v1/auth/approle/login": {
+      "post": {
+        "tags": [
+          "AppRole"
+        ],
+        "operationId": "loginAppRole",
+        "security": [],
+        "description": "Atomically consumes one SecretID use and issues a bearer session.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PostAppRoleLoginRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PostAppRoleLoginResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/InvalidRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/InvalidApproleCredentials"
+          },
+          "413": {
+            "$ref": "#/components/responses/RequestTooLarge"
+          },
+          "415": {
+            "$ref": "#/components/responses/UnsupportedMediaType"
+          },
+          "500": {
+            "$ref": "#/components/responses/AuditUnavailableOrInternalError"
+          },
+          "503": {
+            "$ref": "#/components/responses/Sealed"
+          }
+        }
+      }
+    },
+    "/v1/auth/userpass/users/{name}/password": {
+      "put": {
+        "tags": [
+          "Userpass"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
+              "maxLength": 64
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Password changed and existing Userpass sessions revoked."
+          },
+          "400": {
+            "$ref": "#/components/responses/InvalidRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/InvalidBearer"
+          },
+          "403": {
+            "$ref": "#/components/responses/AdministratorRequired"
+          },
+          "404": {
+            "$ref": "#/components/responses/ResourceNotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/ProtectedAdministrator"
+          },
+          "413": {
+            "$ref": "#/components/responses/RequestTooLarge"
+          },
+          "500": {
+            "$ref": "#/components/responses/AuditUnavailableOrInternalError"
+          },
+          "503": {
+            "$ref": "#/components/responses/Sealed"
+          },
+          "415": {
+            "$ref": "#/components/responses/UnsupportedMediaType"
+          }
+        },
+        "operationId": "setUserpassPassword",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PutUserpassPasswordRequest"
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Userpass"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
+              "maxLength": 64
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Password changed and existing Userpass sessions revoked."
+          },
+          "400": {
+            "$ref": "#/components/responses/InvalidRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/InvalidBearer"
+          },
+          "403": {
+            "$ref": "#/components/responses/AdministratorRequired"
+          },
+          "404": {
+            "$ref": "#/components/responses/ResourceNotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/ProtectedAdministrator"
+          },
+          "413": {
+            "$ref": "#/components/responses/RequestTooLarge"
+          },
+          "500": {
+            "$ref": "#/components/responses/AuditUnavailableOrInternalError"
+          },
+          "503": {
+            "$ref": "#/components/responses/Sealed"
+          }
+        },
+        "operationId": "deleteUserpassPassword"
+      }
+    },
+    "/v1/auth/userpass/login": {
+      "post": {
+        "tags": [
+          "Userpass"
+        ],
+        "operationId": "loginUserpass",
+        "security": [],
+        "description": "Returns a 15-minute bearer session. Up to 10 attempts per source IP per minute.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PostUserpassLoginRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PostUserpassLoginResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/InvalidRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/InvalidUserpassCredentials"
+          },
+          "413": {
+            "$ref": "#/components/responses/RequestTooLarge"
+          },
+          "415": {
+            "$ref": "#/components/responses/UnsupportedMediaType"
+          },
+          "500": {
+            "$ref": "#/components/responses/AuditUnavailableOrInternalError"
+          },
+          "503": {
+            "$ref": "#/components/responses/Sealed"
+          },
+          "429": {
+            "$ref": "#/components/responses/LoginRateLimited"
+          }
+        }
+      }
+    },
+    "/v1/sys/health/live": {
+      "get": {
+        "tags": [
+          "System"
+        ],
+        "operationId": "getHealthLive",
+        "description": "The HTTP process is serving requests. This probe bypasses the database and audit.",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "live"
+                  ],
+                  "properties": {
+                    "live": {
+                      "type": "boolean",
+                      "const": true
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/sys/health/ready": {
+      "get": {
+        "tags": [
+          "System"
+        ],
+        "operationId": "getHealthReady",
+        "description": "The barrier is initialized and unsealed. This probe does not test database or audit writes.",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "ready"
+                  ],
+                  "properties": {
+                    "ready": {
+                      "type": "boolean",
+                      "const": true
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The barrier is uninitialized or sealed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "ready"
+                  ],
+                  "properties": {
+                    "ready": {
+                      "type": "boolean",
+                      "const": false
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/sys/init/delivery": {
+      "post": {
+        "tags": [
+          "System"
+        ],
+        "operationId": "initializeWithShareDelivery",
+        "description": "Atomically initializes the vault and persists encrypted packages. A repeat after commit returns 409. Recover the packages using the recipient IDs and tokens from the original request.",
+        "security": [
+          {
+            "bootstrapToken": []
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PostInitDeliveryRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Initialized; retrieve packages individually."
+          },
+          "400": {
+            "$ref": "#/components/responses/InvalidRequestOrInvalidSealParameters"
+          },
+          "403": {
+            "$ref": "#/components/responses/InvalidBootstrap"
+          },
+          "409": {
+            "$ref": "#/components/responses/AlreadyInitialized"
+          },
+          "413": {
+            "$ref": "#/components/responses/RequestTooLarge"
+          },
+          "415": {
+            "$ref": "#/components/responses/UnsupportedMediaType"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          }
+        }
+      }
+    },
+    "/v1/sys/init/delivery/{recipientId}": {
+      "get": {
+        "tags": [
+          "System"
+        ],
+        "operationId": "getInitSharePackage",
+        "description": "Retrieve the same ciphertext until acknowledged. Available while sealed and across restarts.",
+        "security": [
+          {
+            "shareToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "recipientId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Encrypted share package",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetInitSharePackageResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/SharePackageUnavailable"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          }
+        }
+      }
+    },
+    "/v1/sys/init/delivery/{recipientId}/ack": {
+      "post": {
+        "tags": [
+          "System"
+        ],
+        "operationId": "acknowledgeInitSharePackage",
+        "description": "After durable local storage of the decrypted share, send the proof. Valid acknowledgement is idempotent and removes the active ciphertext.",
+        "security": [
+          {
+            "shareToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "recipientId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PostAcknowledgeShareRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Acknowledged"
+          },
+          "400": {
+            "$ref": "#/components/responses/InvalidRequest"
+          },
+          "404": {
+            "$ref": "#/components/responses/SharePackageUnavailable"
+          },
+          "413": {
+            "$ref": "#/components/responses/RequestTooLarge"
+          },
+          "415": {
+            "$ref": "#/components/responses/UnsupportedMediaType"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "GetAuditResponse": {
+        "type": "object",
+        "required": [
+          "events",
+          "nextBefore",
+          "through"
+        ],
+        "properties": {
+          "events": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AuditEntryResponse"
+            }
+          },
+          "nextBefore": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[1-9][0-9]*$",
+            "description": "Cursor for the next page, or null on the last page"
+          },
+          "through": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[1-9][0-9]*$",
+            "description": "Upper bound to reuse while paging; null if the first page is empty"
+          }
+        }
+      },
+      "AuditEntryResponse": {
+        "type": "object",
+        "required": [
+          "time",
+          "subjectType",
+          "subjectName",
+          "method",
+          "path",
+          "statusCode",
+          "requestId"
+        ],
+        "properties": {
+          "time": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "subjectType": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "subjectName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "method": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          },
+          "statusCode": {
+            "type": "integer"
+          },
+          "requestId": {
+            "type": "string"
+          }
+        }
+      },
+      "GetAccessListResponse": {
+        "required": [
+          "names"
+        ],
+        "type": "object",
+        "properties": {
+          "names": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "GetPolicyResponse": {
+        "required": [
+          "name",
+          "rules",
+          "roles"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "rules": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PolicyRuleResponse"
+            }
+          },
+          "roles": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "GetRoleResponse": {
+        "required": [
+          "name",
+          "description",
+          "policies",
+          "subjects"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "policies": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "subjects": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RoleSubjectResponse"
+            }
+          }
+        }
+      },
+      "GetSealStatusResponse": {
+        "required": [
+          "initialized",
+          "sealed",
+          "shares",
+          "threshold",
+          "progress"
+        ],
+        "type": "object",
+        "properties": {
+          "initialized": {
+            "type": "boolean"
+          },
+          "sealed": {
+            "type": "boolean"
+          },
+          "shares": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "threshold": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "progress": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          }
+        }
+      },
+      "GetCapabilitiesResponse": {
+        "type": "object",
+        "required": [
+          "administrator",
+          "auditRead",
+          "capabilities",
+          "createBelow"
+        ],
+        "properties": {
+          "administrator": {
+            "type": "boolean"
+          },
+          "auditRead": {
+            "type": "boolean"
+          },
+          "capabilities": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "list",
+                "create",
+                "read",
+                "update",
+                "delete"
+              ]
+            }
+          },
+          "createBelow": {
+            "type": "boolean"
+          }
+        }
+      },
+      "AccessGrantResponse": {
+        "type": "object",
+        "required": [
+          "role",
+          "policy",
+          "path",
+          "capabilities"
+        ],
+        "properties": {
+          "role": {
+            "type": "string"
+          },
+          "policy": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          },
+          "capabilities": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "GetUserResponse": {
+        "required": [
+          "name",
+          "enabled",
+          "administrator",
+          "hasToken",
+          "hasPassword",
+          "metadata",
+          "roles",
+          "grants"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "administrator": {
+            "type": "boolean"
+          },
+          "hasPassword": {
+            "type": "boolean"
+          },
+          "hasToken": {
+            "type": "boolean"
+          },
+          "grants": {
+            "description": "Sources of grants; returned only by the administrator-only user endpoint",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AccessGrantResponse"
+            }
+          },
+          "metadata": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "roles": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "ListSecretsResponse": {
+        "type": "object",
+        "required": [
+          "keys"
+        ],
+        "properties": {
+          "keys": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "PatchRoleRequest": {
+        "required": [
+          "description"
+        ],
+        "type": "object",
+        "properties": {
+          "description": {
+            "type": "string"
+          }
+        }
+      },
+      "PatchUserRequest": {
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": [
+              "null",
+              "boolean"
+            ]
+          },
+          "metadata": {
+            "type": [
+              "null",
+              "object"
+            ],
+            "additionalProperties": {
+              "type": "string"
+            }
+          }
+        },
+        "anyOf": [
+          {
+            "required": [
+              "enabled"
+            ],
+            "properties": {
+              "enabled": {
+                "type": "boolean"
+              }
+            }
+          },
+          {
+            "required": [
+              "metadata"
+            ],
+            "properties": {
+              "metadata": {
+                "type": "object"
+              }
+            }
+          }
+        ]
+      },
+      "PolicyRuleRequest": {
+        "required": [
+          "path",
+          "capabilities"
+        ],
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "capabilities": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "PolicyRuleResponse": {
+        "required": [
+          "path",
+          "capabilities"
+        ],
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "capabilities": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "PostGenerateRootRequest": {
+        "required": [
+          "shares"
+        ],
+        "type": "object",
+        "properties": {
+          "shares": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "PostInitRequest": {
+        "required": [
+          "shares",
+          "threshold"
+        ],
+        "type": "object",
+        "properties": {
+          "shares": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "threshold": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          }
+        }
+      },
+      "PostInitResponse": {
+        "required": [
+          "unsealShares"
+        ],
+        "type": "object",
+        "properties": {
+          "unsealShares": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "PostRotateUserTokenResponse": {
+        "required": [
+          "name",
+          "token"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "token": {
+            "type": "string",
+            "description": "Opaque bearer credential returned only at issuance."
+          }
+        }
+      },
+      "PostUnsealRequest": {
+        "required": [
+          "share"
+        ],
+        "type": "object",
+        "properties": {
+          "share": {
+            "type": "string"
+          }
+        }
+      },
+      "PostUnsealResponse": {
+        "required": [
+          "initialized",
+          "sealed",
+          "shares",
+          "threshold",
+          "progress"
+        ],
+        "type": "object",
+        "properties": {
+          "initialized": {
+            "type": "boolean"
+          },
+          "sealed": {
+            "type": "boolean"
+          },
+          "shares": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "threshold": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "progress": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          }
+        }
+      },
+      "PutPolicyRequest": {
+        "required": [
+          "rules"
+        ],
+        "type": "object",
+        "properties": {
+          "rules": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PolicyRuleRequest"
+            }
+          }
+        }
+      },
+      "RoleSubjectResponse": {
+        "required": [
+          "type",
+          "name"
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        }
+      },
+      "WriteSecretRequest": {
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "properties": {
+          "data": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "cas": {
+            "description": "Omit or use null to disable CAS. The range is 0 through 9223372036854775807 (Int64.MaxValue). Use 0 for no stored history. A positive value must equal the latest recorded version, including a deleted or destroyed version. JSON numbers must use integer syntax without a fraction or exponent. Strings use ASCII decimal digits with optional leading zeros and an optional plus sign. A minus sign is accepted only for zero (e.g. -000). Whitespace is rejected. The server checks the upper bound for strings after parsing; a string that matches the pattern but exceeds Int64.MaxValue returns 400 invalid-request. A valid CAS that differs from the current version returns 409 cas-mismatch.",
+            "oneOf": [
+              {
+                "type": "integer",
+                "format": "int64",
+                "minimum": 0,
+                "maximum": 9223372036854775807
+              },
+              {
+                "type": "string",
+                "pattern": "^(?:[+]?[0-9]+|-0+)(?![\\s\\S])"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "ProblemDetails": {
+        "type": "object",
+        "required": [
+          "type",
+          "status",
+          "detail"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "format": "uri"
+          },
+          "status": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 400,
+            "maximum": 599
+          },
+          "detail": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "instance": {
+            "type": "string",
+            "format": "uri-reference"
+          }
+        }
+      },
+      "PostUserResponse": {
+        "type": "object",
+        "required": [
+          "name",
+          "token"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "token": {
+            "type": "string",
+            "description": "Opaque bearer credential returned only at issuance."
+          }
+        }
+      },
+      "SecretVersionResponse": {
+        "type": "object",
+        "required": [
+          "version",
+          "createdAt",
+          "deletedAt",
+          "destroyedAt"
+        ],
+        "properties": {
+          "version": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "maximum": 9223372036854775807
+          },
+          "createdAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "deletedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "destroyedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          }
+        }
+      },
+      "GetSecretResponse": {
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "properties": {
+          "data": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "metadata": {
+            "$ref": "#/components/schemas/SecretVersionResponse"
+          }
+        }
+      },
+      "GetSecretHistoryResponse": {
+        "type": "object",
+        "required": [
+          "versions"
+        ],
+        "properties": {
+          "versions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SecretVersionResponse"
+            }
+          },
+          "nextBefore": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,18}$",
+            "description": "Cursor for the next page, omitted when there is no next page."
+          }
+        }
+      },
+      "PostAppRoleRequest": {
+        "type": "object",
+        "properties": {
+          "tokenTtlSeconds": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 1,
+            "maximum": 3600,
+            "default": 900
+          }
+        }
+      },
+      "PatchAppRoleRequest": {
+        "type": "object",
+        "required": [
+          "enabled"
+        ],
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          }
+        }
+      },
+      "PostSecretIdRequest": {
+        "type": "object",
+        "properties": {
+          "ttlSeconds": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 1,
+            "maximum": 86400,
+            "default": 3600
+          },
+          "maxUses": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 1,
+            "maximum": 1000,
+            "default": 1
+          }
+        }
+      },
+      "PostAppRoleLoginRequest": {
+        "type": "object",
+        "required": [
+          "roleId",
+          "secretId"
+        ],
+        "properties": {
+          "roleId": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "secretId": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          }
+        }
+      },
+      "AppRoleResponse": {
+        "type": "object",
+        "required": [
+          "name",
+          "roleId",
+          "enabled",
+          "tokenTtlSeconds"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "roleId": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "tokenTtlSeconds": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 1,
+            "maximum": 3600
+          }
+        }
+      },
+      "GetAppRoleResponse": {
+        "type": "object",
+        "required": [
+          "name",
+          "roleId",
+          "enabled",
+          "tokenTtlSeconds",
+          "roles",
+          "secretIds"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "roleId": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "tokenTtlSeconds": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 1,
+            "maximum": 3600
+          },
+          "roles": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "secretIds": {
+            "description": "Unexpired, unrevoked SecretIDs with remaining uses. Login also requires an enabled AppRole.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GetSecretIdResponse"
+            }
+          }
+        }
+      },
+      "GetSecretIdResponse": {
+        "type": "object",
+        "required": [
+          "accessor",
+          "expiresAt",
+          "remainingUses"
+        ],
+        "properties": {
+          "accessor": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "remainingUses": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000
+          }
+        }
+      },
+      "PostSecretIdResponse": {
+        "type": "object",
+        "required": [
+          "secretId",
+          "accessor",
+          "expiresAt"
+        ],
+        "properties": {
+          "secretId": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "accessor": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "PostAppRoleLoginResponse": {
+        "type": "object",
+        "required": [
+          "token",
+          "expiresAt"
+        ],
+        "properties": {
+          "token": {
+            "type": "string",
+            "description": "Opaque bearer credential returned only at issuance."
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "PutUserpassPasswordRequest": {
+        "type": "object",
+        "required": [
+          "password"
+        ],
+        "properties": {
+          "password": {
+            "type": "string",
+            "writeOnly": true,
+            "minLength": 15,
+            "maxLength": 256,
+            "description": "Must contain a non-whitespace character. Spaces are preserved."
+          }
+        }
+      },
+      "PostUserpassLoginRequest": {
+        "type": "object",
+        "required": [
+          "username",
+          "password"
+        ],
+        "properties": {
+          "username": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
+            "maxLength": 64
+          },
+          "password": {
+            "type": "string",
+            "writeOnly": true
+          }
+        }
+      },
+      "PostUserpassLoginResponse": {
+        "type": "object",
+        "required": [
+          "token",
+          "expiresAt"
+        ],
+        "properties": {
+          "token": {
+            "type": "string",
+            "description": "Opaque bearer credential returned only at issuance."
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "PostInitDeliveryRequest": {
+        "type": "object",
+        "required": [
+          "threshold",
+          "recipients"
+        ],
+        "properties": {
+          "threshold": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 255
+          },
+          "recipients": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 255,
+            "items": {
+              "$ref": "#/components/schemas/InitShareRecipientRequest"
+            },
+            "description": "One recipient per share. The count must be at least threshold."
+          }
+        }
+      },
+      "InitShareRecipientRequest": {
+        "type": "object",
+        "required": [
+          "id",
+          "publicKey",
+          "retrievalToken"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "publicKey": {
+            "type": "string",
+            "contentEncoding": "base64",
+            "maxLength": 1024,
+            "description": "DER RSA SubjectPublicKeyInfo (2048–4096 bits). One unique key per recipient."
+          },
+          "retrievalToken": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "writeOnly": true,
+            "description": "Unique, randomly generated 32-byte token, encoded as lowercase hex."
+          }
+        }
+      },
+      "PostAcknowledgeShareRequest": {
+        "type": "object",
+        "required": [
+          "proof"
+        ],
+        "properties": {
+          "proof": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "writeOnly": true,
+            "description": "Last 32 bytes of decrypted package, encoded as lowercase hex."
+          }
+        }
+      },
+      "GetInitSharePackageResponse": {
+        "type": "object",
+        "required": [
+          "algorithm",
+          "ciphertext"
+        ],
+        "properties": {
+          "algorithm": {
+            "type": "string",
+            "const": "RSA-OAEP-256"
+          },
+          "ciphertext": {
+            "type": "string",
+            "contentEncoding": "base64",
+            "description": "RSA-OAEP ciphertext using SHA-256 and MGF1-SHA256 with empty label. Plaintext is the 33-byte raw share followed by a 32-byte acknowledgement proof."
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "bearer": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Opaque session token issued by Vault API."
+      },
+      "bootstrapToken": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-Vault-Bootstrap-Token"
+      },
+      "adminBootstrapToken": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-Vault-Admin-Bootstrap-Token"
+      },
+      "shareToken": {
+        "type": "apiKey",
+        "name": "X-Vault-Share-Token",
+        "in": "header",
+        "description": "Retrieval token for this recipient."
+      }
+    },
+    "responses": {
+      "AdministratorExists": {
+        "description": "Conflict with current state",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                },
+                {
+                  "properties": {
+                    "type": {
+                      "enum": [
+                        "urn:vault-api:problem:administrator-exists"
+                      ]
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      },
+      "AdministratorRequired": {
+        "description": "Access denied",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                },
+                {
+                  "properties": {
+                    "type": {
+                      "enum": [
+                        "urn:vault-api:problem:administrator-required"
+                      ]
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      },
+      "AlreadyInitialized": {
+        "description": "Conflict with current state",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                },
+                {
+                  "properties": {
+                    "type": {
+                      "enum": [
+                        "urn:vault-api:problem:already-initialized"
+                      ]
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      },
+      "ApproleNotFound": {
+        "description": "Resource not found",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                },
+                {
+                  "properties": {
+                    "type": {
+                      "enum": [
+                        "urn:vault-api:problem:approle-not-found"
+                      ]
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      },
+      "AuditUnavailableOrInternalError": {
+        "description": "Request failed",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                },
+                {
+                  "properties": {
+                    "type": {
+                      "enum": [
+                        "urn:vault-api:problem:audit-unavailable",
+                        "urn:vault-api:problem:internal-error"
+                      ]
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      },
+      "CapabilityDenied": {
+        "description": "Access denied",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                },
+                {
+                  "properties": {
+                    "type": {
+                      "enum": [
+                        "urn:vault-api:problem:capability-denied"
+                      ]
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      },
+      "CasMismatchOrVersionExhausted": {
+        "description": "Conflict with current state",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                },
+                {
+                  "properties": {
+                    "type": {
+                      "enum": [
+                        "urn:vault-api:problem:cas-mismatch",
+                        "urn:vault-api:problem:version-exhausted"
+                      ]
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      },
+      "CasMismatchOrVersionExhaustedOrSecretExists": {
+        "description": "Conflict with current state",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                },
+                {
+                  "properties": {
+                    "type": {
+                      "enum": [
+                        "urn:vault-api:problem:cas-mismatch",
+                        "urn:vault-api:problem:version-exhausted",
+                        "urn:vault-api:problem:secret-exists"
+                      ]
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      },
+      "InternalError": {
+        "description": "Request failed",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                },
+                {
+                  "properties": {
+                    "type": {
+                      "enum": [
+                        "urn:vault-api:problem:internal-error"
+                      ]
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      },
+      "InvalidAdminBootstrap": {
+        "description": "Access denied",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                },
+                {
+                  "properties": {
+                    "type": {
+                      "enum": [
+                        "urn:vault-api:problem:invalid-admin-bootstrap"
+                      ]
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      },
+      "InvalidApproleCredentials": {
+        "description": "Invalid bearer or login credentials",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                },
+                {
+                  "properties": {
+                    "type": {
+                      "enum": [
+                        "urn:vault-api:problem:invalid-approle-credentials"
+                      ]
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        },
+        "headers": {
+          "WWW-Authenticate": {
+            "required": true,
+            "schema": {
+              "type": "string",
+              "const": "Vault-AppRole"
+            }
+          }
+        }
+      },
+      "InvalidUserpassCredentials": {
+        "description": "Invalid bearer or login credentials",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                },
+                {
+                  "properties": {
+                    "type": {
+                      "enum": [
+                        "urn:vault-api:problem:invalid-userpass-credentials"
+                      ]
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        },
+        "headers": {
+          "WWW-Authenticate": {
+            "required": true,
+            "schema": {
+              "type": "string",
+              "const": "Vault-Userpass"
+            }
+          }
+        }
+      },
+      "LoginRateLimited": {
+        "description": "Too many Userpass attempts",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                },
+                {
+                  "properties": {
+                    "type": {
+                      "enum": [
+                        "urn:vault-api:problem:login-rate-limited"
+                      ]
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      },
+      "InvalidBearer": {
+        "description": "Invalid bearer or login credentials",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                },
+                {
+                  "properties": {
+                    "type": {
+                      "enum": [
+                        "urn:vault-api:problem:invalid-bearer"
+                      ]
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        },
+        "headers": {
+          "WWW-Authenticate": {
+            "required": true,
+            "schema": {
+              "type": "string",
+              "const": "Bearer"
+            }
+          }
+        }
+      },
+      "InvalidBootstrap": {
+        "description": "Access denied",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                },
+                {
+                  "properties": {
+                    "type": {
+                      "enum": [
+                        "urn:vault-api:problem:invalid-bootstrap"
+                      ]
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      },
+      "InvalidRequest": {
+        "description": "Invalid request",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                },
+                {
+                  "properties": {
+                    "type": {
+                      "enum": [
+                        "urn:vault-api:problem:invalid-request"
+                      ]
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      },
+      "InvalidRequestOrInvalidSealParameters": {
+        "description": "Invalid request",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                },
+                {
+                  "properties": {
+                    "type": {
+                      "enum": [
+                        "urn:vault-api:problem:invalid-request",
+                        "urn:vault-api:problem:invalid-seal-parameters"
+                      ]
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      },
+      "InvalidRequestOrInvalidShareOrInvalidShareSet": {
+        "description": "Invalid request",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                },
+                {
+                  "properties": {
+                    "type": {
+                      "enum": [
+                        "urn:vault-api:problem:invalid-request",
+                        "urn:vault-api:problem:invalid-share",
+                        "urn:vault-api:problem:invalid-share-set"
+                      ]
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      },
+      "MountNotFound": {
+        "description": "Resource not found",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                },
+                {
+                  "properties": {
+                    "type": {
+                      "enum": [
+                        "urn:vault-api:problem:mount-not-found"
+                      ]
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      },
+      "MountNotFoundOrVersionUnavailable": {
+        "description": "Resource not found",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                },
+                {
+                  "properties": {
+                    "type": {
+                      "enum": [
+                        "urn:vault-api:problem:mount-not-found",
+                        "urn:vault-api:problem:version-unavailable"
+                      ]
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      },
+      "MountNotFoundOrVersionUnavailableOrRouteNotFound": {
+        "description": "Resource not found",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                },
+                {
+                  "properties": {
+                    "type": {
+                      "enum": [
+                        "urn:vault-api:problem:mount-not-found",
+                        "urn:vault-api:problem:version-unavailable",
+                        "urn:vault-api:problem:route-not-found"
+                      ]
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      },
+      "NotInitialized": {
+        "description": "Conflict with current state",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                },
+                {
+                  "properties": {
+                    "type": {
+                      "enum": [
+                        "urn:vault-api:problem:not-initialized"
+                      ]
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      },
+      "ProtectedAdministrator": {
+        "description": "Conflict with current state",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                },
+                {
+                  "properties": {
+                    "type": {
+                      "enum": [
+                        "urn:vault-api:problem:protected-administrator"
+                      ]
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      },
+      "RequestTooLarge": {
+        "description": "Request body too large",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                },
+                {
+                  "properties": {
+                    "type": {
+                      "enum": [
+                        "urn:vault-api:problem:request-too-large"
+                      ]
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      },
+      "ResourceNotFound": {
+        "description": "Resource not found",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                },
+                {
+                  "properties": {
+                    "type": {
+                      "enum": [
+                        "urn:vault-api:problem:resource-not-found"
+                      ]
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      },
+      "RoleExists": {
+        "description": "Conflict with current state",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                },
+                {
+                  "properties": {
+                    "type": {
+                      "enum": [
+                        "urn:vault-api:problem:role-exists"
+                      ]
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      },
+      "Sealed": {
+        "description": "Vault is sealed",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                },
+                {
+                  "properties": {
+                    "type": {
+                      "enum": [
+                        "urn:vault-api:problem:sealed"
+                      ]
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      },
+      "SecretIdNotFoundOrRouteNotFound": {
+        "description": "Resource not found",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                },
+                {
+                  "properties": {
+                    "type": {
+                      "enum": [
+                        "urn:vault-api:problem:secret-id-not-found",
+                        "urn:vault-api:problem:route-not-found"
+                      ]
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      },
+      "SubjectExists": {
+        "description": "Conflict with current state",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                },
+                {
+                  "properties": {
+                    "type": {
+                      "enum": [
+                        "urn:vault-api:problem:subject-exists"
+                      ]
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      },
+      "UnsupportedMediaType": {
+        "description": "Unsupported request media type",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                },
+                {
+                  "properties": {
+                    "type": {
+                      "enum": [
+                        "urn:vault-api:problem:unsupported-media-type"
+                      ]
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      },
+      "VersionDestroyed": {
+        "description": "Conflict with current state",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                },
+                {
+                  "properties": {
+                    "type": {
+                      "enum": [
+                        "urn:vault-api:problem:version-destroyed"
+                      ]
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      },
+      "SharePackageUnavailable": {
+        "description": "Package is unavailable or the supplied credentials are invalid.",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "enum": [
+                        "urn:vault-api:problem:share-package-unavailable"
+                      ]
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  "tags": [
+    {
+      "name": "Access"
+    },
+    {
+      "name": "Secrets"
+    },
+    {
+      "name": "System"
+    },
+    {
+      "name": "AppRole"
+    }
+  ]
+}

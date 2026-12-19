@@ -1,0 +1,15 @@
+# Only send build inputs to the builder.
+**
+!docs/openapi.json
+!src/Vault.Api/Directory.Build.props
+!src/Vault.Api/src/**/*.cs
+!src/Vault.Api/src/**/*.csproj
+!src/Vault.Api/src/Vault.Api.Web/appsettings.json
+!src/Vault.Web/package.json
+!src/Vault.Web/package-lock.json
+!src/Vault.Web/index.html
+!src/Vault.Web/vite.config.js
+!src/Vault.Web/src/**/*.js
+!src/Vault.Web/src/**/*.css
+**/bin/**
+**/obj/**

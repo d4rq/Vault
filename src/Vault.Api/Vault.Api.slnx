@@ -1,0 +1,10 @@
+<Solution>
+  <Project Path="src/Vault.Cli/Vault.Cli.csproj" />
+  <Project Path="src/Vault.Sdk/Vault.Sdk.csproj" />
+  <Project Path="src/Vault.Api.Web/Vault.Api.Web.csproj" />
+  <Project Path="src/Vault.Api.Core/Vault.Api.Core.csproj" />
+  <Project Path="src/Vault.Api.Contracts/Vault.Api.Contracts.csproj" />
+  <Project Path="src/Vault.Api.Infrastructure/Vault.Api.Infrastructure.csproj" />
+  <Project Path="src/Vault.Api.Data.Sqlite/Vault.Api.Data.Sqlite.csproj" />
+  <Project Path="tests/Vault.Api.Tests/Vault.Api.Tests.csproj" />
+</Solution>

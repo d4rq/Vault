@@ -1,0 +1,36 @@
+.idea/
+.vs/
+.vscode/
+*.user
+*.suo
+.DS_Store
+Thumbs.db
+
+# Build output and local tools
+bin/
+obj/
+TestResults/
+artifacts/
+coverage/
+*.nupkg
+*.snupkg
+/tools/
+node_modules/
+dist/
+/src/Vault.Api/src/Vault.Api.Web/wwwroot/
+__pycache__/
+*.pyc
+
+# Runtime state and credentials
+*.db
+*.db-*
+*.sqlite*
+*.log
+.env
+.env.*
+!.env.example
+*.pfx
+*.pem
+*.key
+vault-bootstrap*
+appsettings.Local.json

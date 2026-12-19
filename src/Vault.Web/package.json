@@ -1,0 +1,21 @@
+{
+  "name": "vault-console",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/unit/*.test.js",
+    "test:e2e": "node tests/e2e/vault-smoke.mjs",
+    "dev": "vite",
+    "build": "vite build",
+    "build:backend": "vite build --mode backend",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "lossless-json": "^4.3.4"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.65.1",
+    "vite": "^6.0.0"
+  }
+}
