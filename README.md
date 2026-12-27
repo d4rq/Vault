@@ -78,7 +78,7 @@ flowchart LR
 
 One process holds the unsealed key in memory. Secret values are encrypted, while paths, permissions and audit metadata remain visible in SQLite. Protect the database and backups. There is no cluster failover. If a write response is lost, check the version history before retrying.
 
-[Architecture](docs/architecture.md) · [Operator guide and recovery](src/Vault.Api/README.md) · [Console](src/Vault.Web/README.md) · [Threat model](docs/threat-model.md)
+[Russian user guide: console, API, CLI and SDK](docs/guide/README.md) · [Architecture](docs/architecture.md) · [Operator guide and recovery](src/Vault.Api/README.md) · [Console](src/Vault.Web/README.md) · [Threat model](docs/threat-model.md)
 
 ## Tests
 

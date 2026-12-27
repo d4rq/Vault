@@ -86,6 +86,7 @@ npm --prefix src/Vault.Web run test:e2e
 
 ## Устройство и материалы ВКР
 
+- [Руководство пользователя: веб-консоль, HTTP API, CLI и SDK](docs/guide/README.md) — основные концепции, пошаговые сценарии и скриншоты
 - [Архитектура и точки расширения](docs/architecture.md)
 - [Исследовательский вопрос и план оценки](docs/research/README.md)
 - [Измерения задержек KV на SQLite](docs/benchmarks/vault-sqlite.md)
