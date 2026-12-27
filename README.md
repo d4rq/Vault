@@ -93,6 +93,22 @@ npm --prefix src/Vault.Web run test:e2e
 
 The [CLI smoke test](docs/cli.md#сквозная-проверка) uses Python 3 and a locally installed tool.
 
+## Make targets
+
+The root `Makefile` wraps every workflow from this guide. Run `make` (or `make help`) to see all targets.
+
+```sh
+make deps         # dotnet restore and npm ci
+make build        # .NET solution and web console (dist/)
+make run          # build console into wwwroot and serve API + console at http://localhost:5010
+make test         # quick checks: dotnet test and console unit tests
+make test-all     # plus browser e2e and the CLI smoke test
+make bench        # SQLite KV latency benchmark
+make compose-up   # Docker Compose build and start at http://127.0.0.1:8080
+```
+
+Other targets — `run-api`, `web-dev`, `web-preview`, `publish`, `build-backend`, `compose-down`, `compose-tokens`, `compose-logs`, `test-dotnet`, `test-web`, `test-e2e`, `test-cli`, `cli`, `cli-install`, `sdk-pack`, `example-status`, `demo-setup`, `demo`, `clean`, `distclean` — are described in `make help`. `VAULT_ADDR`, `VAULT_TOKEN`, `VAULT_ROLE_ID`, `VAULT_SECRET_ID`, `BROWSER_EXECUTABLE`, `ARGS`, `BENCH_ARGS` and `CONFIG` can be passed from the environment or as make variables, for example `make cli ARGS="status"` or `make test CONFIG=Release`.
+
 ## Research and next steps
 
 The thesis examines how a single-node design affects access control, recovery and KV performance. Current [SQLite measurements](docs/benchmarks/vault-sqlite.md) cover one client. The [research plan](docs/research/README.md) describes concurrent workloads and recovery timing. Detailed guides and research notes are in Russian.

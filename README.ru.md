@@ -80,6 +80,22 @@ npm --prefix src/Vault.Web run test:e2e
 
 Тесты .NET включают интеграционные проверки SDK. Для браузерного сценария нужен Chrome или Chromium, путь можно задать через `BROWSER_EXECUTABLE`. Отдельный [сквозной тест CLI](docs/cli.md#сквозная-проверка) использует Python 3 и установленный локально пакет. Оба сценария поднимают собственный API с временной SQLite.
 
+## Команды Makefile
+
+В корне есть `Makefile`, который покрывает все сценарии из этого руководства. `make` без аргументов печатает список целей.
+
+```sh
+make deps         # dotnet restore и npm ci
+make build        # решение .NET и веб-консоль (dist/)
+make run          # собрать консоль в wwwroot и запустить API на http://localhost:5010
+make test         # быстрые проверки: dotnet test и юнит-тесты консоли
+make test-all     # ещё браузерный e2e и сквозная проверка CLI
+make bench        # замер задержек KV на SQLite (см. docs/benchmarks)
+make compose-up   # Docker Compose: сборка и запуск на http://127.0.0.1:8080
+```
+
+Остальные цели — `run-api`, `web-dev`, `web-preview`, `publish`, `build-backend`, `compose-down`, `compose-tokens`, `compose-logs`, `test-dotnet`, `test-web`, `test-e2e`, `test-cli`, `cli`, `cli-install`, `sdk-pack`, `example-status`, `demo-setup`, `demo`, `clean`, `distclean` — описаны в `make help`. Переменные `VAULT_ADDR`, `VAULT_TOKEN`, `VAULT_ROLE_ID`, `VAULT_SECRET_ID`, `BROWSER_EXECUTABLE`, `ARGS`, `BENCH_ARGS` и `CONFIG` передаются из окружения или как переменные make: например, `make cli ARGS="status"` или `make test CONFIG=Release`.
+
 ## Ограничения и планы
 
 Хранилище работает в одном процессе без автоматического переключения на резервный узел. Имена путей, политики и метаданные аудита видны в SQLite. При потере кворума резервной копии БД недостаточно для открытия хранилища. [Модель угроз](docs/threat-model.md)
