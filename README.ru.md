@@ -58,6 +58,8 @@ dotnet run --project examples/Status
 
 [Пример на C#](examples/Status/Program.cs) использует SDK. Для сервера из исходников замените адрес на `http://localhost:5010`.
 
+Пример веб-приложения на ASP.NET Core, которое читает и обновляет секрет через SDK, — [examples/WebDemo](examples/WebDemo/README.md) (есть скрипт подготовки AppRole, политик и секрета).
+
 | Задача | Точка входа |
 | --- | --- |
 | Запустить консоль в режиме Vite или собрать Docker-образ | [Веб-консоль](src/Vault.Web/README.md) |
