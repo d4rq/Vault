@@ -2,6 +2,10 @@ using Vault.Sdk;
 using WebDemo;
 
 var builder = WebApplication.CreateBuilder(args);
+// По умолчанию демо слушает http://localhost:5080. Адрес можно переопределить
+// переменной ASPNETCORE_URLS или аргументом --urls — тогда значение по умолчанию не применяется.
+if (Environment.GetEnvironmentVariable("ASPNETCORE_URLS") is null && builder.Configuration["urls"] is null)
+    builder.WebHost.UseUrls("http://localhost:5080");
 builder.Services.AddSingleton(DemoOptions.FromEnvironment());
 builder.Services.AddSingleton<VaultGateway>();
 
