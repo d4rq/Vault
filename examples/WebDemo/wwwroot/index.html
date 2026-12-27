@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Vault SDK Demo</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%23f9d33e'/%3E%3Cpath d='M5 7h14L12 19 5 7Z' fill='%23151821'/%3E%3C/svg%3E">
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <span class="mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="20" height="20"><path d="M2 3h20L12 22 2 3Z" fill="currentColor"/></svg>
+      </span>
+      <div>
+        <strong>Vault SDK Demo</strong>
+        <small>ASP.NET Core minimal API + Vault.Sdk</small>
+      </div>
+    </div>
+    <div class="top-right" id="status-badges"></div>
+  </header>
+
+  <main>
+    <div id="notice" role="status" class="notice" hidden></div>
+
+    <section class="panel">
+      <header class="panel-head">
+        <div>
+          <h2>Настройки сервиса</h2>
+          <p>Секрет <code id="secret-path">kv/demo/app</code> · чтение: <code>vault.Kv.ReadAsync&lt;AppConfig&gt;(path)</code></p>
+        </div>
+        <div class="actions">
+          <span id="secret-version" class="badge">—</span>
+          <button id="reload" class="btn" type="button">Перечитать из Vault</button>
+        </div>
+      </header>
+      <div class="panel-body">
+        <div id="secret-error" class="inline-error" hidden></div>
+        <form id="secret-form" autocomplete="off">
+          <div class="fields">
+            <label class="field">
+              <span>serviceName</span>
+              <input name="serviceName" required maxlength="64">
+            </label>
+            <label class="field">
+              <span>databaseHost</span>
+              <input name="databaseHost" required maxlength="128">
+            </label>
+            <label class="field">
+              <span>databasePort</span>
+              <input name="databasePort" type="number" required min="1" max="65535" step="1">
+            </label>
+            <label class="field">
+              <span>apiKey</span>
+              <input name="apiKey" required maxlength="128">
+            </label>
+          </div>
+          <div class="form-foot">
+            <label class="field cas">
+              <span>Ожидаемая версия (CAS)</span>
+              <input name="cas" type="number" min="0" step="1" required>
+            </label>
+            <p class="hint">Запись идёт через <code>Kv.UpdateAsync(path, data, cas)</code>. Если в Vault уже есть другая версия, он ответит <code>409 cas-mismatch</code> — демо покажет это сообщение вместо перезаписи.</p>
+            <button class="btn primary" type="submit">Записать новую версию</button>
+          </div>
+        </form>
+        <p class="meta" id="secret-meta"></p>
+      </div>
+    </section>
+
+    <div class="grid">
+      <section class="panel">
+        <header class="panel-head">
+          <div>
+            <h2>История версий</h2>
+            <p><code>vault.Kv.HistoryAsync(path, limit, before)</code></p>
+          </div>
+        </header>
+        <div class="panel-body" id="history-body"></div>
+      </section>
+
+      <section class="panel">
+        <header class="panel-head">
+          <div>
+            <h2>Права приложения</h2>
+            <p><code>vault.System.GetCapabilitiesAsync("kv/demo/app")</code></p>
+          </div>
+        </header>
+        <div class="panel-body" id="capabilities-body"></div>
+      </section>
+    </div>
+
+    <section class="panel">
+      <header class="panel-head">
+        <div>
+          <h2>Журнал аудита</h2>
+          <p><code>vault.Audit.SearchAsync(new AuditQuery(Subject: "approle/web-demo"))</code></p>
+        </div>
+      </header>
+      <div class="panel-body" id="audit-body"></div>
+    </section>
+
+    <footer class="foot">
+      Учебный пример: <code>examples/WebDemo</code> · токены, пароли и доли ключа на странице не показываются и не сохраняются
+    </footer>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>

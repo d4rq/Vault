@@ -63,7 +63,7 @@ var status = await vault.System.GetSealStatusAsync();
 Console.WriteLine($"Sealed = {status.Sealed}");
 ```
 
-See the [CLI guide](docs/cli.md) for conditional writes and the [SDK guide](docs/sdk.md) for typed reads and AppRole login. The CLI executable shares its name with other tools. Use an explicit path and keep credentials separate.
+See the [CLI guide](docs/cli.md) for conditional writes and the [SDK guide](docs/sdk.md) for typed reads and AppRole login. A minimal ASP.NET Core web application that reads and updates a secret through the SDK lives in [examples/WebDemo](examples/WebDemo/README.md) (Russian), together with a setup script for its AppRole, policies and secret. The CLI executable shares its name with other tools. Use an explicit path and keep credentials separate.
 
 ## Architecture and limits
 
