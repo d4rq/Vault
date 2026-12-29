@@ -1,13 +1,13 @@
-# Changelog
+# История изменений
 
-## 0.1.0 (unreleased)
+## 0.1.0 (не выпущено)
 
-Initial experimental version. The HTTP API uses its own version identifier, `v1`.
+Первая экспериментальная версия. HTTP API использует собственный идентификатор версии — `v1`.
 
-### Added
+### Добавлено
 
-- Single-node ASP.NET Core server with SQLite storage and quorum-based unseal.
-- Versioned JSON secrets with conditional writes and recovery of soft-deleted versions.
-- Path policies, role assignments, Userpass, AppRole and bearer authentication.
-- Audit search, a Russian web console, a .NET SDK and a command-line client.
-- Local Docker Compose setup, API contract and reproducible SQLite benchmarks.
+- Одноузловой сервер на ASP.NET Core с хранилищем SQLite и открытием по кворуму долей.
+- Версионные JSON-секреты с проверкой ожидаемой версии и восстановлением мягко удалённых версий.
+- Политики путей, роли, вход через Userpass, AppRole и bearer-токен.
+- Поиск по журналу аудита, русскоязычная веб-консоль, .NET SDK и командная строка `vault`.
+- Локальный запуск через Docker Compose, контракт API и воспроизводимые замеры SQLite.
