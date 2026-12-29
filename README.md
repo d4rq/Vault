@@ -79,7 +79,7 @@ dotnet run --project examples/Status
 
 [Пример на C#](examples/Status/Program.cs) использует SDK. Для сервера из исходников замените адрес на `http://localhost:5010`.
 
-Пример веб-приложения на ASP.NET Core, которое читает и обновляет секрет через SDK, — [examples/WebDemo](examples/WebDemo/README.md) (есть скрипт подготовки AppRole, политик и секрета).
+Прикладной пример — [examples/WebDemo](examples/WebDemo/README.md): сервис документов в PostgreSQL, который входит в Vault по AppRole и подключается к базе логином и паролем из секрета `kv/demo/database`. Compose поднимает для него PostgreSQL, а `prepare-demo.sh` создаёт политики, AppRole и секрет.
 
 | Задача | Точка входа |
 | --- | --- |

@@ -3,11 +3,8 @@ using Vault.Sdk;
 
 namespace WebDemo;
 
-/// <summary>Данные демо-сервиса — JSON-секрет, который демо читает и обновляет в Vault.</summary>
-public sealed record AppConfig(string ServiceName, string DatabaseHost, int DatabasePort, string ApiKey);
-
-/// <summary>Снимок секрета: типизированные данные и метаданные версии.</summary>
-public sealed record SecretSnapshot(AppConfig Data, long? Version, DateTimeOffset? CreatedAt, string Path);
+/// <summary>Снимок секрета: типизированные данные подключения к БД и метаданные версии.</summary>
+public sealed record SecretSnapshot(DatabaseSecret Data, long? Version, DateTimeOffset? CreatedAt, string Path);
 
 /// <summary>Состояние барьера Vault, полученное тремя вызовами System.*.</summary>
 public sealed record VaultStatusView(SealStatus Seal, Readiness Readiness, Liveness Live);
@@ -102,12 +99,12 @@ public sealed class VaultGateway : IDisposable
         return new(seal, readiness, live);
     }
 
-    /// <summary>Чтение последней версии секрета в типизированную модель AppConfig.</summary>
+    /// <summary>Чтение последней версии секрета в типизированную модель DatabaseSecret.</summary>
     public Task<SecretSnapshot> ReadSecretAsync(CancellationToken cancellationToken = default) =>
         CallAsync(async () =>
         {
-            // Kv.ReadAsync<T> десериализует JSON секрета в AppConfig; Metadata несёт номер версии и дату создания.
-            var secret = await kv.ReadAsync<AppConfig>(options.SecretPath, cancellationToken: cancellationToken);
+            // Kv.ReadAsync<T> десериализует JSON секрета в DatabaseSecret; Metadata несёт номер версии и дату создания.
+            var secret = await kv.ReadAsync<DatabaseSecret>(options.SecretPath, cancellationToken: cancellationToken);
             return new SecretSnapshot(secret.Data, secret.Metadata?.Version, secret.Metadata?.CreatedAt, SecretPathWithMount);
         }, cancellationToken);
 
@@ -115,7 +112,7 @@ public sealed class VaultGateway : IDisposable
     /// Запись новой версии с CAS. expectedVersion == 0 — создать первую версию (POST),
     /// иначе добавить версию поверх ожидаемой (PUT). Конфликт версий Vault вернёт как 409 cas-mismatch.
     /// </summary>
-    public Task<long?> WriteSecretAsync(AppConfig data, long? expectedVersion, CancellationToken cancellationToken = default) =>
+    public Task<long?> WriteSecretAsync(DatabaseSecret data, long? expectedVersion, CancellationToken cancellationToken = default) =>
         CallAsync(async () =>
         {
             return expectedVersion == 0

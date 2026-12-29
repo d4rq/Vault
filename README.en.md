@@ -65,7 +65,7 @@ var status = await vault.System.GetSealStatusAsync();
 Console.WriteLine($"Sealed = {status.Sealed}");
 ```
 
-See the [CLI guide](docs/cli.md) for conditional writes and the [SDK guide](docs/sdk.md) for typed reads and AppRole login. A minimal ASP.NET Core web application that reads and updates a secret through the SDK lives in [examples/WebDemo](examples/WebDemo/README.md) (Russian), together with a setup script for its AppRole, policies and secret. The CLI executable shares its name with other tools. Use an explicit path and keep credentials separate.
+See the [CLI guide](docs/cli.md) for conditional writes and the [SDK guide](docs/sdk.md) for typed reads and AppRole login. An applied example lives in [examples/WebDemo](examples/WebDemo/README.md) (Russian): a document service backed by PostgreSQL that signs in through AppRole and connects to the database with the username and password from the `kv/demo/database` secret. Compose starts PostgreSQL for it, and `prepare-demo.sh` creates its policies, AppRole and secret. The CLI executable shares its name with other tools. Use an explicit path and keep credentials separate.
 
 ## Architecture and limits
 

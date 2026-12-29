@@ -8,7 +8,7 @@ public sealed record DemoOptions(string Address, string? RoleId, string? SecretI
         static string? Env(string name) => Environment.GetEnvironmentVariable(name) is { Length: > 0 } value ? value : null;
 
         var address = (Env("VAULT_ADDR") ?? "http://localhost:5010").TrimEnd('/');
-        var path = (Env("VAULT_SECRET_PATH") ?? "demo/app").Trim('/');
+        var path = (Env("VAULT_SECRET_PATH") ?? "demo/database").Trim('/');
         var subject = Env("VAULT_SUBJECT") ?? "approle/web-demo";
         return new(address, Env("VAULT_ROLE_ID"), Env("VAULT_SECRET_ID"), Env("VAULT_TOKEN"), path, subject);
     }

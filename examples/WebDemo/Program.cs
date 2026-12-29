@@ -8,6 +8,7 @@ if (Environment.GetEnvironmentVariable("ASPNETCORE_URLS") is null && builder.Con
     builder.WebHost.UseUrls("http://localhost:5080");
 builder.Services.AddSingleton(DemoOptions.FromEnvironment());
 builder.Services.AddSingleton<VaultGateway>();
+builder.Services.AddSingleton<DocumentStore>();
 
 var app = builder.Build();
 var gateway = app.Services.GetRequiredService<VaultGateway>();
@@ -19,7 +20,7 @@ app.UseStaticFiles();
 app.Logger.LogInformation("Vault SDK Demo: Vault {Address}, секрет {Path}, вход {Mode} ({Subject})",
     app.Services.GetRequiredService<DemoOptions>().Address, gateway.SecretPathWithMount, gateway.AuthMode, gateway.Subject);
 if (gateway.AuthMode == "none")
-    app.Logger.LogWarning("Не заданы ни VAULT_ROLE_ID/VAULT_SECRET_ID, ни VAULT_TOKEN: страница откроется, но запросы к секрету будут отклонены.");
+    app.Logger.LogWarning("Не заданы ни VAULT_ROLE_ID/VAULT_SECRET_ID, ни VAULT_TOKEN: страница откроется, но запросы к секрету и базе будут отклонены.");
 
 // Состояние Vault: System.GetSealStatusAsync + GetReadinessAsync + GetLivenessAsync.
 app.MapGet("/api/status", (VaultGateway vault, CancellationToken ct) => Handle(async () =>
@@ -45,19 +46,43 @@ app.MapGet("/api/status", (VaultGateway vault, CancellationToken ct) => Handle(a
     };
 }));
 
-// Чтение секрета: Kv.ReadAsync<AppConfig>.
+// Чтение секрета: Kv.ReadAsync<DatabaseSecret>. Пароль не покидает сервер.
 app.MapGet("/api/secret", (VaultGateway vault, CancellationToken ct) => Handle(async () =>
 {
     var secret = await vault.ReadSecretAsync(ct);
-    return (object)new { path = secret.Path, version = secret.Version, createdAt = secret.CreatedAt, data = secret.Data };
+    return (object)new
+    {
+        path = secret.Path,
+        version = secret.Version,
+        createdAt = secret.CreatedAt,
+        data = new
+        {
+            host = secret.Data.Host,
+            port = secret.Data.Port,
+            database = secret.Data.Database,
+            username = secret.Data.Username,
+            sslMode = DatabaseSecretRules.EffectiveSslMode(secret.Data),
+            passwordSet = !string.IsNullOrEmpty(secret.Data.Password),
+        },
+    };
 }));
 
-// Новая версия с CAS: Kv.CreateAsync при cas = 0, иначе Kv.UpdateAsync. Конфликт версий — 409 cas-mismatch.
+// Новая версия секрета с CAS: Kv.CreateAsync при cas = 0, иначе Kv.UpdateAsync.
+// Пустой пароль означает «оставить текущий» — его подставит сервер из последней версии секрета.
 app.MapPost("/api/secret", (WriteSecretRequest request, VaultGateway vault, CancellationToken ct) => Handle(async () =>
 {
-    var data = request.Data ?? throw new DemoValidationException("Тело запроса должно содержать объект data.");
-    if (Validate(data) is { } error) throw new DemoValidationException(error);
+    if (request.Data is null) throw new DemoValidationException("Тело запроса должно содержать объект data.");
     if (request.Cas is < 0) throw new DemoValidationException("CAS должен быть неотрицательным целым числом.");
+
+    var data = DatabaseSecretRules.Normalize(request.Data);
+    if (string.IsNullOrEmpty(data.Password))
+    {
+        if (request.Cas == 0)
+            throw new DemoValidationException("Поле password обязательно при создании секрета.");
+        var current = await vault.ReadSecretAsync(ct);
+        data = data with { Password = current.Data.Password };
+    }
+    if (DatabaseSecretRules.Validate(data) is { } error) throw new DemoValidationException(error);
 
     var version = await vault.WriteSecretAsync(data, request.Cas, ct);
     return (object)new { version };
@@ -90,9 +115,42 @@ app.MapGet("/api/audit", (int? limit, VaultGateway vault, CancellationToken ct) 
     return (object)new { subject = vault.Subject, events = page.Events, nextBefore = page.NextBefore };
 }));
 
+// Подключение к PostgreSQL по секрету из Vault: параметры без пароля и проверка соединения.
+app.MapGet("/api/database", (DocumentStore store, CancellationToken ct) => Handle(async () =>
+    (object)await store.GetDatabaseStatusAsync(ct)));
+
+// Документы в PostgreSQL: список, создание, изменение и удаление.
+app.MapGet("/api/documents", (DocumentStore store, CancellationToken ct) => Handle(async () =>
+{
+    var documents = await store.ListAsync(ct);
+    return (object)new { documents };
+}));
+
+app.MapPost("/api/documents", (DocumentRequest request, DocumentStore store, CancellationToken ct) => Handle(async () =>
+{
+    var (title, content) = ValidateDocument(request.Title, request.Content);
+    var document = await store.CreateAsync(title, content, ct);
+    return (object)new { document };
+}));
+
+app.MapPut("/api/documents/{id:long}", (long id, DocumentRequest request, DocumentStore store, CancellationToken ct) => Handle(async () =>
+{
+    var (title, content) = ValidateDocument(request.Title, request.Content);
+    var document = await store.UpdateAsync(id, title, content, ct)
+        ?? throw new DatabaseProblemException("document-not-found", 404, $"Документ {id} не найден.");
+    return (object)new { document };
+}));
+
+app.MapDelete("/api/documents/{id:long}", (long id, DocumentStore store, CancellationToken ct) => Handle(async () =>
+{
+    if (!await store.DeleteAsync(id, ct))
+        throw new DatabaseProblemException("document-not-found", 404, $"Документ {id} не найден.");
+    return (object)new { deleted = true, id };
+}));
+
 app.Run();
 
-// Единый преобразователь ошибок: VaultException несёт HTTP-статус, стабильный ProblemType и Detail.
+// Единый преобразователь ошибок: VaultException и DatabaseProblemException несут HTTP-статус и стабильный problemType.
 static async Task<IResult> Handle(Func<Task<object>> action)
 {
     try
@@ -102,6 +160,10 @@ static async Task<IResult> Handle(Func<Task<object>> action)
     catch (DemoValidationException error)
     {
         return Results.Json(new { status = 400, problemType = "invalid-request", detail = error.Message }, statusCode: 400);
+    }
+    catch (DatabaseProblemException error)
+    {
+        return Results.Json(new { status = error.StatusCode, problemType = error.ProblemType, detail = error.Detail }, statusCode: error.StatusCode);
     }
     catch (VaultException error)
     {
@@ -123,17 +185,22 @@ static async Task<IResult> Handle(Func<Task<object>> action)
     }
 }
 
-static string? Validate(AppConfig data)
+static (string Title, string Content) ValidateDocument(string? title, string? content)
 {
-    if (string.IsNullOrWhiteSpace(data.ServiceName)) return "Поле serviceName обязательно.";
-    if (string.IsNullOrWhiteSpace(data.DatabaseHost)) return "Поле databaseHost обязательно.";
-    if (data.DatabasePort is < 1 or > 65535) return "Поле databasePort должно быть числом от 1 до 65535.";
-    if (string.IsNullOrWhiteSpace(data.ApiKey)) return "Поле apiKey обязательно.";
-    return null;
+    var trimmedTitle = (title ?? "").Trim();
+    if (trimmedTitle.Length is 0 or > 200)
+        throw new DemoValidationException("Поле title обязательно и не длиннее 200 символов.");
+    var text = content ?? "";
+    if (text.Length > 20000)
+        throw new DemoValidationException("Поле content не длиннее 20000 символов.");
+    return (trimmedTitle, text);
 }
 
-/// <summary>Тело POST /api/secret: новые данные и ожидаемая версия для CAS.</summary>
-public sealed record WriteSecretRequest(AppConfig? Data, long? Cas);
+/// <summary>Тело POST /api/secret: новые данные секрета подключения к БД и ожидаемая версия для CAS.</summary>
+public sealed record WriteSecretRequest(DatabaseSecret? Data, long? Cas);
 
-/// <summary>Ошибка проверки входных данных демо (не от Vault).</summary>
+/// <summary>Тело POST/PUT /api/documents: заголовок и содержимое документа.</summary>
+public sealed record DocumentRequest(string? Title, string? Content);
+
+/// <summary>Ошибка проверки входных данных демо (не от Vault и не от PostgreSQL).</summary>
 public sealed class DemoValidationException(string message) : Exception(message);

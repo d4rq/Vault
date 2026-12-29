@@ -69,10 +69,10 @@ web-preview: build ## Посмотреть собранную консоль ч�
 
 ##@ Docker Compose
 
-compose-up: ## Собрать образ и запустить Vault в Compose (консоль и API на http://127.0.0.1:8080)
+compose-up: ## Собрать образ и запустить Vault и PostgreSQL в Compose (консоль и API на http://127.0.0.1:8080)
 	$(DOCKER) compose up --build -d
 
-compose-down: ## Остановить и удалить контейнер (том с SQLite сохраняется)
+compose-down: ## Остановить и удалить контейнеры (тома SQLite и PostgreSQL сохраняются)
 	$(DOCKER) compose down
 
 compose-tokens: ## Показать одноразовые bootstrap-токены из контейнера
@@ -117,10 +117,10 @@ sdk-pack: ## Собрать NuGet-пакет Vault.Sdk (bin/Release)
 example-status: ## Запустить консольный пример examples/Status (нужен запущенный Vault или VAULT_ADDR)
 	$(DOTNET) run --project examples/Status
 
-demo-setup: ## Подготовить стенд WebDemo: политики, AppRole и секрет (VAULT_TOKEN администратора и VAULT_ADDR)
+demo-setup: ## Подготовить стенд WebDemo: политики, AppRole и секрет подключения к PostgreSQL (VAULT_TOKEN администратора и VAULT_ADDR)
 	./examples/WebDemo/prepare-demo.sh
 
-demo: ## Запустить веб-демо examples/WebDemo на http://localhost:5080 (нужны VAULT_ROLE_ID и VAULT_SECRET_ID)
+demo: ## Запустить сервис документов examples/WebDemo на http://localhost:5080 (нужны VAULT_ROLE_ID и VAULT_SECRET_ID)
 	$(DOTNET) run --project examples/WebDemo
 
 ##@ Прочее

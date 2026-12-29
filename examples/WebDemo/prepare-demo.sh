@@ -5,19 +5,26 @@
 #   - политику web-demo-kv    — list, create, read, update на каталог секрета;
 #   - политику web-demo-audit — чтение журнала аудита (sys/audit + read);
 #   - AppRole web-demo с ролью web-demo;
-#   - секрет kv/demo/app (первую версию), если его ещё нет;
+#   - секрет kv/demo/database (первую версию) с параметрами подключения к PostgreSQL;
 #   - SecretID для AppRole и печатает переменные окружения для запуска демо.
 #
 # Требуется токен администратора Vault в VAULT_TOKEN и установленный curl.
+# Параметры PostgreSQL по умолчанию совпадают с сервисом postgres из compose.yaml.
 # Пример:
-#   VAULT_ADDR=http://localhost:5010 VAULT_TOKEN=user.… ./examples/WebDemo/prepare-demo.sh
+#   VAULT_ADDR=http://127.0.0.1:8080 VAULT_TOKEN=user.… ./examples/WebDemo/prepare-demo.sh
 
 set -euo pipefail
 
 VAULT_ADDR="${VAULT_ADDR:-http://localhost:5010}"
 VAULT_ADDR="${VAULT_ADDR%/}"
 APPROLE="${APPROLE:-web-demo}"
-SECRET_PATH="${SECRET_PATH:-demo/app}"
+SECRET_PATH="${SECRET_PATH:-demo/database}"
+DB_HOST="${DB_HOST:-127.0.0.1}"
+DB_PORT="${DB_PORT:-5432}"
+DB_NAME="${DB_NAME:-webdemo}"
+DB_USER="${DB_USER:-webdemo}"
+DB_PASSWORD="${DB_PASSWORD:-webdemo-db-password}"
+DB_SSLMODE="${DB_SSLMODE:-Disable}"
 ROLE_TTL="${ROLE_TTL:-900}"
 SECRET_ID_TTL="${SECRET_ID_TTL:-86400}"
 SECRET_ID_USES="${SECRET_ID_USES:-50}"
@@ -76,6 +83,10 @@ json_field() { # json_field ИМЯ_ПОЛЯ — достаёт строково�
   sed -n "s/.*\"$1\":\"\([^\"]*\)\".*/\1/p"
 }
 
+json_escape() { # экранирует строку для подстановки в JSON
+  printf '%s' "$1" | sed 's/\\/\\\\/g; s/\"/\\\"/g'
+}
+
 echo "Vault: $VAULT_ADDR"
 
 echo "1/6 Политики web-demo-kv и web-demo-audit…"
@@ -102,12 +113,14 @@ api PUT "/sys/roles/$APPROLE/policies/web-demo-kv" '' 204 >/dev/null
 api PUT "/sys/roles/$APPROLE/policies/web-demo-audit" '' 204 >/dev/null
 api PUT "/sys/subjects/approle/$APPROLE/roles/$APPROLE" '' 204 >/dev/null
 
-echo "4/6 Секрет kv/$SECRET_PATH…"
-initial='{"data":{"serviceName":"payments-api","databaseHost":"db.demo.internal","databasePort":5432,"apiKey":"demo-api-key-v1"},"cas":0}'
+echo "4/6 Секрет kv/$SECRET_PATH (подключение к PostgreSQL $DB_USER@$DB_HOST:$DB_PORT/$DB_NAME)…"
+initial="$(printf '{"data":{"host":"%s","port":%s,"database":"%s","username":"%s","password":"%s","sslMode":"%s"},"cas":0}' \
+  "$(json_escape "$DB_HOST")" "$DB_PORT" "$(json_escape "$DB_NAME")" "$(json_escape "$DB_USER")" \
+  "$(json_escape "$DB_PASSWORD")" "$(json_escape "$DB_SSLMODE")")"
 secret_status="$(curl -sS -o /dev/null -w '%{http_code}' "$VAULT_ADDR/v1/secrets/kv/$SECRET_PATH" \
   -H "Authorization: Bearer $VAULT_TOKEN")"
 case "$secret_status" in
-  200) echo "    секрет уже есть — оставляю как есть" ;;
+  200) echo "    секрет уже есть — оставляю как есть (новую версию можно записать из WebDemo с CAS)" ;;
   404)
     api POST "/secrets/kv/$SECRET_PATH" "$initial" 201 >/dev/null
     echo "    создана версия 1"
@@ -141,6 +154,9 @@ echo
 echo "Запуск:"
 echo "  dotnet run --project examples/WebDemo"
 echo "  открыть http://localhost:5080"
+echo
+echo "PostgreSQL для демо (compose.yaml): $DB_USER@$DB_HOST:$DB_PORT/$DB_NAME"
+echo "Если пароль БД изменён, передайте его в DB_PASSWORD и обновите секрет в Vault."
 echo
 echo "Отозвать SecretID, если он больше не нужен:"
 echo "  curl -s -X DELETE \"$VAULT_ADDR/v1/auth/approle/roles/$APPROLE/secret-ids/$ACCESSOR\" -H \"Authorization: Bearer \$VAULT_TOKEN\""

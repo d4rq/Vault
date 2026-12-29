@@ -6,6 +6,7 @@
     <RootNamespace>WebDemo</RootNamespace>
   </PropertyGroup>
   <ItemGroup>
+    <PackageReference Include="Npgsql" Version="10.0.4" />
     <ProjectReference Include="../../src/Vault.Api/src/Vault.Sdk/Vault.Sdk.csproj" />
   </ItemGroup>
 </Project>
