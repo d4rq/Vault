@@ -1,41 +1,43 @@
 # Vault
 
-[Русская версия](README.ru.md) · [Quick start](#quick-start) · [OpenAPI](docs/openapi.json) · [Changelog](CHANGELOG.md) · [MIT](LICENSE)
+**Документация по интерфейсам:** [Веб-консоль](docs/guide/web.md) · [HTTP API](docs/guide/api.md) · [CLI](docs/guide/cli.md) · [SDK](docs/guide/sdk.md)
 
-Vault is a single-node secrets manager for development and teaching. Store versioned JSON documents, grant an application access to one path, and inspect its requests in the audit log. A single ASP.NET Core 10 process serves the Russian-language web console and HTTP API. SQLite stores the data.
+[Обзор и концепции](docs/guide/README.md) · [Быстрый запуск](#docker-compose) · [OpenAPI](docs/openapi.json) · [История изменений](CHANGELOG.md) · [English](README.en.md) · [MIT](LICENSE)
 
-> **Experimental thesis project.** Use disposable data on a trusted local machine. This project is independent of HashiCorp Vault and OpenBao. It has its own HTTP contract and clients.
+Одноузловое хранилище секретов на ASP.NET Core 10 и SQLite. Оператор открывает хранилище по кворуму долей, назначает доступ к путям и просматривает аудит. Приложения и пользователи получают секреты через веб-консоль, HTTP API, .NET SDK или команду `vault`.
 
-![Version history for payments/database with a deleted version available for recovery](docs/images/versions.png)
+В поставку входит один движок — версионный KV. Он поддерживает проверку ожидаемой версии (CAS), историю, мягкое удаление, восстановление и уничтожение отдельных версий. Войти можно по bearer-токену, через Userpass или AppRole.
 
-## Features
+> **Экспериментальный проект в рамках ВКР.** Используйте учебные данные на доверенной машине. Проект независим от HashiCorp Vault и OpenBao. У него собственный HTTP-контракт. Команда `vault` может совпадать с уже установленной утилитой.
 
-- **Versioned KV** supports conditional writes (CAS), history, soft deletion, recovery and permanent destruction of individual versions.
-- **Access control** combines path policies and roles. Users and applications can sign in with bearer tokens, Userpass or AppRole.
-- **Manual unseal** requires a quorum of key shares after every restart.
-- **Audit search** filters by subject, method, path, status and time. [View the audit console](docs/images/audit.png).
+![История версий и восстановление удалённой версии](docs/images/versions.png)
 
-## Quick start
+[Посмотреть журнал аудита](docs/images/audit.png)
 
-Run these commands from the repository root with Docker Compose. The second command displays single-use credentials. Use a private terminal without session recording.
+## Возможности
+
+- **Версионный KV** — проверка ожидаемой версии (CAS), история, мягкое удаление, восстановление и безвозвратное уничтожение отдельных версий.
+- **Управление доступом** — политики путей и роли. Вход по bearer-токену, через Userpass и AppRole.
+- **Ручное открытие** — после каждого перезапуска нужен кворум долей ключа.
+- **Поиск по аудиту** — фильтры по субъекту, методу, пути, статусу и времени.
+- **Четыре интерфейса** — веб-консоль, HTTP API, CLI и .NET SDK работают с одним серверным контрактом и одним ACL.
+
+## Docker Compose
+
+Из корня репозитория запустите контейнер. Вторая команда показывает одноразовые токены. Выполняйте её в закрытом терминале без записи сеанса.
 
 ```sh
 docker compose up --build -d
 docker compose exec vault cat /tmp/vault-bootstrap
 ```
 
-Open [the console](http://127.0.0.1:8080/) once the API is listening. If the file is missing during startup, wait for [seal status](http://127.0.0.1:8080/v1/sys/seal-status) and retry the second command. A fully configured database skips bootstrap.
+Откройте [консоль](http://127.0.0.1:8080/) и выполните [первый вход](#первый-вход) с токенами из файла. Если файл ещё не появился, дождитесь ответа [API](http://127.0.0.1:8080/v1/sys/seal-status) и повторите вторую команду. После создания администратора удалите файл командой `docker compose exec vault rm /tmp/vault-bootstrap`.
 
-1. Select **Инициализировать** and enter the Vault bootstrap token. Choose five shares with a threshold of three. Save the shares separately while they are visible.
-2. Select **Внести долю ключа** three times, providing a different share each time.
-3. Select **Создать администратора** and enter the separate Vault admin bootstrap token. Save the issued admin token and sign in with it.
-4. Remove the temporary file with `docker compose exec vault rm /tmp/vault-bootstrap`. Open **Секреты** and choose **Создать секрет** to create a test entry.
+Команда `docker compose down` сохраняет SQLite в именованном томе. После повторного запуска внесите доли и войдите с действующим токеном. Для базы с администратором файл начальных токенов уже не создаётся.
 
-`docker compose down` keeps SQLite in the project volume. After restarting, repeat step 2 and sign in. Losing the quorum prevents recovery from the database alone.
+## Запуск из исходников
 
-### Run from source
-
-Use .NET SDK 10 and Node.js 24 with npm. By default the local API prints bootstrap tokens to its terminal. Use a private terminal or [configure a bootstrap file](src/Vault.Api/README.md#запуск-с-общими-логами).
+Выполняйте команды из корня репозитория. Нужны .NET SDK 10 и Node.js с npm. Для сборки в Docker используется Node.js 24.
 
 ```sh
 npm --prefix src/Vault.Web ci
@@ -43,11 +45,31 @@ npm --prefix src/Vault.Web run build:backend
 dotnet run --project src/Vault.Api/src/Vault.Api.Web --launch-profile http
 ```
 
-Open [localhost:5010](http://localhost:5010/) and follow steps 1–3 above. This instance uses its own SQLite database.
+Откройте [консоль](http://localhost:5010/). Проверить состояние можно через [seal-status](http://localhost:5010/v1/sys/seal-status). При старте сервер применяет миграции к SQLite. Путь по умолчанию — `vault.db` в рабочем каталоге процесса. Для отдельной базы задайте переменную `ConnectionStrings__Vault` со значением `Data Source=/absolute/path/vault.db`.
 
-## Try the clients
+### Первый вход
 
-Check the Compose instance from the repository root. Both commands work before sign-in.
+1. Для новой базы выберите «Инициализировать» и введите `Vault bootstrap token` из файла Compose или терминала API. Укажите число долей и порог, например 5 и 3. Сохраните доли раздельно, пока они показаны.
+2. Через «Внести долю ключа» введите нужное число разных долей. После каждого перезапуска API повторяйте этот шаг.
+3. Выберите «Создать администратора» и введите отдельный `Vault admin bootstrap token`. Сохраните выданный токен пользователя `admin` и войдите с ним.
+4. Создайте секрет в разделе «Секреты». Для доступа другого субъекта создайте политику, привяжите её к роли и назначьте роль пользователю или AppRole.
+
+Для среды с общими логами до первого запуска настройте закрытый файл через `Vault__BootstrapFile`. Подробности о получении токенов, доставке долей и восстановлении есть в [руководстве оператора](src/Vault.Api/README.md).
+
+## Документация по интерфейсам
+
+| Интерфейс | Руководство | Что внутри |
+| --- | --- | --- |
+| Веб-консоль | [docs/guide/web.md](docs/guide/web.md) | Первый вход, секреты и версии, пользователи, роли, политики, AppRole, аудит, состояние хранилища — со скриншотами экранов. |
+| HTTP API | [docs/guide/api.md](docs/guide/api.md) | Базовый адрес, авторизация, формат ошибок, пошаговый сценарий через `curl` и справочник маршрутов. |
+| CLI | [docs/guide/cli.md](docs/guide/cli.md) | Установка команды `vault`, вход, работа с секретами, доступом и аудитом, коды завершения. |
+| SDK | [docs/guide/sdk.md](docs/guide/sdk.md) | Подключение библиотеки `Vault.Sdk` к приложению .NET, работа с KV, доступом, аудитом и ошибками. |
+
+Общие концепции хранилища описаны в [обзоре руководства](docs/guide/README.md). Краткие справочники: [CLI](docs/cli.md) и [SDK](docs/sdk.md). Для собственного HTTP-клиента — [OpenAPI 3.1.1](docs/openapi.json) и [правила повторов](src/Vault.Api/README.md#повторы-при-неизвестном-результате).
+
+### Клиенты и примеры
+
+Для проверки запущенного через Compose сервера выполните команды из корня проекта. Авторизация для просмотра состояния не требуется.
 
 ```sh
 export VAULT_ADDR=http://127.0.0.1:8080
@@ -55,64 +77,68 @@ dotnet run --project src/Vault.Api/src/Vault.Cli -- status
 dotnet run --project examples/Status
 ```
 
-The [SDK example](examples/Status/Program.cs) reads the same status through the .NET client.
+[Пример на C#](examples/Status/Program.cs) использует SDK. Для сервера из исходников замените адрес на `http://localhost:5010`.
 
-```csharp
-using var vault = new Vault.Sdk.VaultClient("http://127.0.0.1:8080");
-var status = await vault.System.GetSealStatusAsync();
-Console.WriteLine($"Sealed = {status.Sealed}");
-```
+Пример веб-приложения на ASP.NET Core, которое читает и обновляет секрет через SDK, — [examples/WebDemo](examples/WebDemo/README.md) (есть скрипт подготовки AppRole, политик и секрета).
 
-See the [CLI guide](docs/cli.md) for conditional writes and the [SDK guide](docs/sdk.md) for typed reads and AppRole login. A minimal ASP.NET Core web application that reads and updates a secret through the SDK lives in [examples/WebDemo](examples/WebDemo/README.md) (Russian), together with a setup script for its AppRole, policies and secret. The CLI executable shares its name with other tools. Use an explicit path and keep credentials separate.
+| Задача | Точка входа |
+| --- | --- |
+| Запустить консоль в режиме Vite или собрать Docker-образ | [Веб-консоль](src/Vault.Web/README.md) |
+| Проверить состояние без установки инструмента | `dotnet run --project src/Vault.Api/src/Vault.Cli -- status` |
+| Установить `vault`, войти и работать со скриптами | [CLI](docs/guide/cli.md) |
+| Подключить библиотеку к приложению .NET 10 | [SDK](docs/guide/sdk.md) |
+| Реализовать собственный HTTP-клиент | [OpenAPI 3.1.1](docs/openapi.json) и [правила повторов](src/Vault.Api/README.md#повторы-при-неизвестном-результате) |
 
-## Architecture and limits
-
-```mermaid
-flowchart LR
-    Browser[Web console] --> API[ASP.NET Core]
-    CLI --> SDK[.NET SDK]
-    App[Application] --> SDK
-    SDK --> API
-    API --> DB[(SQLite)]
-```
-
-One process holds the unsealed key in memory. Secret values are encrypted, while paths, permissions and audit metadata remain visible in SQLite. Protect the database and backups. There is no cluster failover. If a write response is lost, check the version history before retrying.
-
-[Russian user guide: console, API, CLI and SDK](docs/guide/README.md) · [Architecture](docs/architecture.md) · [Operator guide and recovery](src/Vault.Api/README.md) · [Console](src/Vault.Web/README.md) · [Threat model](docs/threat-model.md)
-
-## Tests
-
-With dependencies installed, run the following from the repository root. Browser tests require Chrome or Chromium. Set `BROWSER_EXECUTABLE` for a custom path.
+## Сборка и проверки
 
 ```sh
 dotnet build src/Vault.Api/Vault.Api.slnx
 dotnet test src/Vault.Api/Vault.Api.slnx
+npm --prefix src/Vault.Web ci
 npm --prefix src/Vault.Web test
 npm --prefix src/Vault.Web run test:e2e
 ```
 
-The [CLI smoke test](docs/cli.md#сквозная-проверка) uses Python 3 and a locally installed tool.
+Тесты .NET включают интеграционные проверки SDK. Для браузерного сценария нужен Chrome или Chromium, путь можно задать через `BROWSER_EXECUTABLE`. Отдельный [сквозной тест CLI](docs/cli.md#сквозная-проверка) использует Python 3 и установленный локально пакет. Оба сценария поднимают собственный API с временной SQLite.
 
-## Make targets
+## Команды Makefile
 
-The root `Makefile` wraps every workflow from this guide. Run `make` (or `make help`) to see all targets.
+В корне есть `Makefile`, который покрывает все сценарии из этого руководства. `make` без аргументов печатает список целей.
 
 ```sh
-make deps         # dotnet restore and npm ci
-make build        # .NET solution and web console (dist/)
-make run          # build console into wwwroot and serve API + console at http://localhost:5010
-make test         # quick checks: dotnet test and console unit tests
-make test-all     # plus browser e2e and the CLI smoke test
-make bench        # SQLite KV latency benchmark
-make compose-up   # Docker Compose build and start at http://127.0.0.1:8080
+make deps         # dotnet restore и npm ci
+make build        # решение .NET и веб-консоль (dist/)
+make run          # собрать консоль в wwwroot и запустить API на http://localhost:5010
+make test         # быстрые проверки: dotnet test и юнит-тесты консоли
+make test-all     # ещё браузерный e2e и сквозная проверка CLI
+make bench        # замер задержек KV на SQLite (см. docs/benchmarks)
+make compose-up   # Docker Compose: сборка и запуск на http://127.0.0.1:8080
 ```
 
-Other targets — `run-api`, `web-dev`, `web-preview`, `publish`, `build-backend`, `compose-down`, `compose-tokens`, `compose-logs`, `test-dotnet`, `test-web`, `test-e2e`, `test-cli`, `cli`, `cli-install`, `sdk-pack`, `example-status`, `demo-setup`, `demo`, `clean`, `distclean` — are described in `make help`. `VAULT_ADDR`, `VAULT_TOKEN`, `VAULT_ROLE_ID`, `VAULT_SECRET_ID`, `BROWSER_EXECUTABLE`, `ARGS`, `BENCH_ARGS` and `CONFIG` can be passed from the environment or as make variables, for example `make cli ARGS="status"` or `make test CONFIG=Release`.
+Остальные цели — `run-api`, `web-dev`, `web-preview`, `publish`, `build-backend`, `compose-down`, `compose-tokens`, `compose-logs`, `test-dotnet`, `test-web`, `test-e2e`, `test-cli`, `cli`, `cli-install`, `sdk-pack`, `example-status`, `demo-setup`, `demo`, `clean`, `distclean` — описаны в `make help`. Переменные `VAULT_ADDR`, `VAULT_TOKEN`, `VAULT_ROLE_ID`, `VAULT_SECRET_ID`, `BROWSER_EXECUTABLE`, `ARGS`, `BENCH_ARGS` и `CONFIG` передаются из окружения или как переменные make: например, `make cli ARGS="status"` или `make test CONFIG=Release`.
 
-## Research and next steps
+## Архитектура и ограничения
 
-The thesis examines how a single-node design affects access control, recovery and KV performance. Current [SQLite measurements](docs/benchmarks/vault-sqlite.md) cover one client. The [research plan](docs/research/README.md) describes concurrent workloads and recovery timing. Detailed guides and research notes are in Russian.
+```mermaid
+flowchart LR
+    Web["Веб-консоль"] --> API["Vault.Api · /v1"]
+    CLI["CLI vault"] --> SDK[".NET SDK"]
+    App["Приложение"] --> SDK
+    SDK --> API
+    API --> DB[("SQLite")]
+```
 
-## License
+Один процесс ASP.NET Core обслуживает HTTP API `/v1` и веб-консоль. Ключ шифрования данных существует только в памяти процесса и восстанавливается кворумом долей — поэтому после каждого запуска хранилище нужно открыть заново. Значения секретов зашифрованы, а имена путей, политики и метаданные аудита видны в SQLite. Защищайте базу и резервные копии. Автоматического переключения на резервный узел нет. Если ответ на запись потерян, проверьте историю версий перед повтором.
+
+Подробнее: [архитектура](docs/architecture.md) · [модель угроз](docs/threat-model.md) · [руководство оператора](src/Vault.Api/README.md) · [веб-консоль](src/Vault.Web/README.md)
+
+## Устройство и материалы ВКР
+
+- [Руководство пользователя: веб-консоль, HTTP API, CLI и SDK](docs/guide/README.md) — основные концепции, пошаговые сценарии и скриншоты
+- [Архитектура и точки расширения](docs/architecture.md)
+- [Исследовательский вопрос и план оценки](docs/research/README.md)
+- [Измерения задержек KV на SQLite](docs/benchmarks/vault-sqlite.md)
+
+## Лицензия
 
 [MIT](LICENSE)

@@ -58,4 +58,4 @@ flowchart LR
 
 ## Локальный запуск в Compose
 
-[Compose](../compose.yaml) собирает [Dockerfile](../Dockerfile) с общей версией из [Directory.Build.props](../src/Vault.Api/Directory.Build.props). Один контейнер обслуживает консоль и API на порту 8080, опубликованном только на IPv4 loopback. Именованный том хранит SQLite в `/data`. Временная файловая система `/tmp` содержит файл начальных токенов до его удаления или остановки контейнера. После перезапуска требуется повторное открытие хранилища. [Первый запуск](../README.ru.md#docker-compose)
+[Compose](../compose.yaml) собирает [Dockerfile](../Dockerfile) с общей версией из [Directory.Build.props](../src/Vault.Api/Directory.Build.props). Один контейнер обслуживает консоль и API на порту 8080, опубликованном только на IPv4 loopback. Именованный том хранит SQLite в `/data`. Временная файловая система `/tmp` содержит файл начальных токенов до его удаления или остановки контейнера. После перезапуска требуется повторное открытие хранилища. [Первый запуск](../README.md#docker-compose)

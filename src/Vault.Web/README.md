@@ -69,6 +69,6 @@ dotnet run --project src/Vault.Api/src/Vault.Api.Web --launch-profile http
 
 ## Docker
 
-[Инструкция по запуску через Docker Compose](../../README.ru.md#docker-compose) описывает сборку образа, первый вход и удаление временного файла начальных токенов. Консоль и API доступны на одном адресе `http://127.0.0.1:8080/`. SQLite хранится в именованном томе.
+[Инструкция по запуску через Docker Compose](../../README.md#docker-compose) описывает сборку образа, первый вход и удаление временного файла начальных токенов. Консоль и API доступны на одном адресе `http://127.0.0.1:8080/`. SQLite хранится в именованном томе.
 
 Dockerfile собирает интерфейс в отдельной стадии Node.js и передаёт готовый `wwwroot` в `dotnet publish` с параметром `BuildVaultConsole=false`.
